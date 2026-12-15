@@ -66,12 +66,6 @@
         </div>
       </div>
 
-      <div class="chart-foot">
-        <span title="ZenyTrade generates these prices itself; they are not quotes from the real market"><i class="dotlive"></i>ZenyTrade prices</span>
-        <span>Spread <b class="mono" style="color:var(--ink)">0.8</b></span>
-        <span>Payout <b class="mono brandtxt" id="footPayout">88%</b></span>
-        <span style="margin-left:auto" id="clock" class="mono"></span>
-      </div>
     </section>
 
     <!-- ==================================================== ticket ----- -->
@@ -376,7 +370,6 @@
     $('#pickMark').innerHTML = OrbisData.assetHTML(current);
     $('#pickSym').textContent = current.sym;
     $('#pickCat').textContent = OrbisData.cats[current.cat] + ' · ' + current.name;
-    $('#footPayout').textContent = current.payout + '%';
     chart.reseed({ start: current.base, vol: current.vol });
     loadFeed(current.sym);
     calc();
@@ -794,9 +787,6 @@
     });
   })();
 
-  setInterval(function () {
-    $('#clock').textContent = new Date().toUTCString().slice(17, 25) + ' UTC';
-  }, 1000);
 })();
 </script>
 </body>

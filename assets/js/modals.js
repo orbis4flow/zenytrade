@@ -134,7 +134,6 @@
   /* =========================================================== deposit == */
   var DEPOSIT_METHODS = [
     { k: 'mpesa', name: 'M-Pesa',        note: 'Instant · no fee',           tag: 'Instant' },
-    { k: 'card',  name: 'Card',          note: 'Visa, Mastercard · via Paystack', tag: 'Instant' },
     { k: 'bank',  name: 'Bank transfer', note: '1-2 business days',        tag: '1-2 days' },
     { k: 'usdt',  name: 'USDT (TRC-20)', note: 'TRON network',               tag: '~10 min' }
   ];
@@ -248,11 +247,8 @@
           '</div>' +
         '</div>' +
 
-        '<div class="kv"><span>' + (card ? 'Processor fee · 1.5%' : 'Fee') + '</span>' +
-          '<b class="mono" id="mFee">' + money(card ? 1000 * CARD_FEE : 0) + '</b></div>' +
-        (mpesa ? '<div class="kv"><span>You pay by M-Pesa</span><b class="mono" id="mKes">' + kes(1000) + '</b></div>' : '') +
-        '<div class="kv"><span>Credited</span><b class="mono" id="mNet">' +
-          money(card ? 1000 * (1 - CARD_FEE) : 1000) + '</b></div>' +
+        '<div class="bonus-note">' + ic('gift', 'i-sm') +
+            '<span><b>Deposit bonus · coming soon</b>Extra credit on your deposits. We will announce it here.</span></div>' +
       '</div>' +
       '<div class="modal-ft">' +
         '<button class="btn btn-primary btn-block btn-lg" id="mGo">' + cta(1000) + '</button>' +
@@ -268,11 +264,7 @@
 
       function sync() {
         var v = Number(amt.value) || 0;
-        var fee = card ? v * CARD_FEE : 0;
         var low = v < MIN_DEPOSIT;
-        root.querySelector('#mFee').textContent = money(fee);
-        root.querySelector('#mNet').textContent = money(Math.max(0, v - fee));
-        if (mpesa) root.querySelector('#mKes').textContent = kes(v);
         root.querySelector('#mMin').classList.toggle('hint-err', low && amt.value !== '');
         go.disabled = low;
         go.textContent = cta(v);
@@ -555,8 +547,6 @@
   var ADD_METHODS = [
     { k: 'mpesa', name: 'Mobile money', note: 'M-Pesa, Airtel Money', icon: 'smartphone',
       field: 'Phone number', placeholder: '+254 7XX XXX XXX' },
-    { k: 'card',  name: 'Card',  note: 'Visa, Mastercard, Verve', icon: 'credit-card',
-      hosted: true },
     { k: 'bank',  name: 'Bank account', note: 'Local transfer', icon: 'building-2',
       field: 'Account number', placeholder: '0100 1234 5678', bank: true },
     { k: 'usdt',  name: 'Crypto wallet', note: 'USDT on TRON (TRC-20)', icon: 'bitcoin',
@@ -1272,8 +1262,8 @@
           '</div>' +
           '<input class="input" id="mPhone" type="tel" inputmode="tel" placeholder="0712 345 678" style="margin-top:8px" value="' +
             esc(pre.phone || prof.phone || '') + '"' + (chosen ? ' hidden' : '') + '>' +
-          '<div class="kv" style="margin-top:14px"><span>You pay by M-Pesa</span><b class="mono" id="mKes"></b></div>' +
-          '<div class="kv"><span>Credited</span><b class="mono" id="mNet"></b></div>' +
+          '<div class="bonus-note">' + ic('gift', 'i-sm') +
+            '<span><b>Deposit bonus · coming soon</b>Extra credit on your deposits. We will announce it here.</span></div>' +
         '</div>' +
         '<div class="modal-ft"><button class="btn btn-primary btn-block btn-lg" id="mGo"></button>' +
           '<p class="hint center" style="margin-top:10px">A prompt appears on the phone. Enter your M-Pesa PIN to approve it.</p></div>';
@@ -1282,8 +1272,6 @@
         var amt = root.querySelector('#mAmt'), go = root.querySelector('#mGo'), phone = root.querySelector('#mPhone');
         function sync() {
           var v = Number(amt.value) || 0, low = v < MIN_DEPOSIT;
-          root.querySelector('#mKes').textContent = kes(v);
-          root.querySelector('#mNet').textContent = money(v);
           root.querySelector('#mMin').classList.toggle('hint-err', low && amt.value !== '');
           root.querySelectorAll('[data-amt]').forEach(function (c) { c.classList.toggle('active', Number(c.dataset.amt) === v); });
           go.disabled = low;

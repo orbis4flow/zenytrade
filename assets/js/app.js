@@ -106,7 +106,7 @@
   /* the active account sits in a card in the top bar; the chevron opens a
      centred modal to switch between them */
   var ACCOUNTS = [
-    { id: 'demo', label: 'Demo account', short: 'Demo', amount: 'KSh 1,300,100', num: 1300100, icon: 'flask-conical' },
+    { id: 'demo', label: 'Demo account', short: 'Demo', amount: 'KSh 10,000', num: 10000, icon: 'flask-conical' },
     { id: 'real', label: 'Real account', short: 'Real', amount: 'KSh 0.00',      num: 0,       icon: 'wallet' }
   ];
   /* Real is where everyone starts; switching to Demo is remembered */

@@ -2590,6 +2590,14 @@ body{ font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,
 .input-prefix-ksh ~ .input{ padding-left:50px; }
 .stepper-val .cur{ font-size:11px; font-weight:600; letter-spacing:.04em; }
 
+/* a small teaser in the deposit window: the bonus is not built yet */
+.bonus-note{
+  display:flex; align-items:flex-start; gap:10px; margin-top:14px; padding:10px 12px;
+  background:var(--brand-tint); border:1px solid var(--line); color:var(--ink-2); font-size:12.5px; line-height:1.45;
+}
+.bonus-note .i-sm{ color:var(--brand); margin-top:1px; }
+.bonus-note b{ display:block; color:var(--ink); font-size:13px; font-weight:600; margin-bottom:1px; }
+
 /* ------------------------------------------------ ticket, as ZenyTrade's -- */
 /* one plain ticket: no Manual / Auto switch (auto trading is off on this
    site; its markup stays, hidden) */
