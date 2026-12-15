@@ -99,10 +99,10 @@
 
   /* ------------------------------------------------------------ trades -- */
   var openTrades = [
-    { id:'OB-948213', sym:'EUR/USD', dir:'Rise', stake:25, entry:'1.08622', now:'1.08651', ends:'00:41', pl:+22.0 },
-    { id:'OB-948198', sym:'BTC/USD', dir:'Fall', stake:50, entry:'47,301.0', now:'47,240.0', ends:'02:08', pl:+42.0 },
-    { id:'OB-948155', sym:'Volatility 75', dir:'Rise', stake:10, entry:'412,410', now:'412,880', ends:'00:12', pl:+9.2 },
-    { id:'OB-948101', sym:'XAU/USD', dir:'Rise', stake:15, entry:'3,782.00', now:'3,781.30', ends:'04:55', pl:-15.0 }
+    { id:'OB-948213', sym:'EUR/USD', dir:'Rise', stake:3250, entry:'1.08622', now:'1.08651', ends:'00:41', pl:+2860 },
+    { id:'OB-948198', sym:'BTC/USD', dir:'Fall', stake:6500, entry:'47,301.0', now:'47,240.0', ends:'02:08', pl:+5460 },
+    { id:'OB-948155', sym:'Volatility 75', dir:'Rise', stake:1300, entry:'412,410', now:'412,880', ends:'00:12', pl:+1196 },
+    { id:'OB-948101', sym:'XAU/USD', dir:'Rise', stake:1950, entry:'3,782.00', now:'3,781.30', ends:'04:55', pl:-1950 }
   ];
 
 
@@ -117,8 +117,11 @@
       return null;
     },
     openTrades: openTrades,
+    /* shillings: the API layer (api.js) converts everything before it gets here */
     money: function (n) {
-      return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      n = Number(n) || 0;
+      var a = Math.abs(n), dp = a >= 100 ? 0 : 2;
+      return (n < 0 ? '-' : '') + 'KSh ' + a.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
     }
   };
 })(window);

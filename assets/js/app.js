@@ -106,8 +106,8 @@
   /* the active account sits in a card in the top bar; the chevron opens a
      centred modal to switch between them */
   var ACCOUNTS = [
-    { id: 'demo', label: 'Demo account', short: 'Demo', amount: '$10,000.00', icon: 'flask-conical' },
-    { id: 'real', label: 'Real account', short: 'Real', amount: '$0.00',      icon: 'wallet' }
+    { id: 'demo', label: 'Demo account', short: 'Demo', amount: 'KSh 1,300,100', num: 1300100, icon: 'flask-conical' },
+    { id: 'real', label: 'Real account', short: 'Real', amount: 'KSh 0.00',      num: 0,       icon: 'wallet' }
   ];
   /* Real is where everyone starts; switching to Demo is remembered */
   var ACCOUNT_KEY = 'obisflow-account';
@@ -119,7 +119,7 @@
   function accountCardHTML() {
     var a = ACCOUNTS.filter(function (x) { return x.id === activeAccount; })[0];
     return '<button class="acct-card" data-modal="account" aria-haspopup="dialog">' +
-      '<img class="acct-flag" src="https://flagcdn.com/w40/us.png" alt="USD" title="US dollar">' +
+      '<img class="acct-flag" src="https://flagcdn.com/w40/ke.png" alt="KES" title="Kenyan shilling">' +
       '<span class="acct-card-tx"><small>' + a.short + '</small><b class="num">' + a.amount + '</b></span>' +
       ic('chevron-down', 'i-sm') + '</button>';
   }
@@ -139,7 +139,7 @@
   /* what the active account can stake, as a number */
   function balanceOf(id) {
     var a = ACCOUNTS.filter(function (x) { return x.id === (id || activeAccount); })[0];
-    return a ? Number(String(a.amount).replace(/[^0-9.]/g, '')) || 0 : 0;
+    return a ? Number(a.num) || 0 : 0;
   }
 
   window.orbisAccounts = ACCOUNTS;
@@ -148,13 +148,16 @@
 
   /* with the API connected: the real balances into the account card, and the
      person into the drawer */
+  /* amounts are in shillings by the time they reach the page (api.js) */
   function money(n) {
-    return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    n = Number(n) || 0;
+    var a = Math.abs(n), dp = a >= 100 ? 0 : 2;
+    return (n < 0 ? '-' : '') + 'KSh ' + a.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
   }
   function applyAccounts(list) {
     (list || []).forEach(function (a) {
       var mine = ACCOUNTS.filter(function (x) { return x.id === a.kind; })[0];
-      if (mine) mine.amount = money(a.balance);
+      if (mine) { mine.amount = money(a.balance); mine.num = Number(a.balance) || 0; }
     });
     setAccount(activeAccount);
   }
@@ -198,7 +201,8 @@
   window.orbisSetBalance = function (kind, amount) {
     var a = ACCOUNTS.filter(function (x) { return x.id === kind; })[0];
     if (!a || amount == null || isNaN(amount)) return;
-    a.amount = '$' + Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    a.amount = money(amount);
+    a.num = Number(amount);
     setAccount(activeAccount);
   };
 

@@ -9,8 +9,10 @@
   function ic(n, c) { return '<i data-lucide="' + n + '" class="' + (c || 'i') + '"></i>'; }
   function icons() { if (global.lucide) global.lucide.createIcons({ nameAttr: 'data-lucide' }); }
   function money(n) {
-    n = Number(n);
-    return (n < 0 ? '-' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    /* shillings: the API layer (api.js) converts every answer before it gets here */
+    n = Number(n) || 0;
+    var a = Math.abs(n), dp = a >= 100 ? 0 : 2;
+    return (n < 0 ? '-' : '') + 'KSh ' + a.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
   }
   function toast(m, i) { if (global.orbisToast) global.orbisToast(m, i); }
 
@@ -26,9 +28,11 @@
     usdt:  { label: 'USDT (TRC-20)', masked: 'Your verified TRON wallet', icon: 'bitcoin' }
   };
 
-  var WITHDRAW_FEE = 1;          /* flat platform fee, charged on top of the amount */
-  var MIN_DEPOSIT = 2;
-  var MIN_WITHDRAW = 5;          /* what arrives, before the fee is added */
+  /* This site decides its own minimums, in shillings; the backend is shared
+     with other sites and does not enforce one for it. */
+  var WITHDRAW_FEE = 130;        /* flat platform fee, charged on top of the amount (KSh) */
+  var MIN_DEPOSIT = 300;
+  var MIN_WITHDRAW = 500;        /* what arrives, before the fee is added */
 
   /* M-Pesa moves shillings, so every M-Pesa amount is shown in KSh too.
      The fallback is indicative; /rates replaces it once the API is set. */
@@ -36,21 +40,21 @@
   if (global.OrbisAPI) {
     global.OrbisAPI.get('/rates').then(function (r) {
       if (!r) return;
-      /* the backend owns the rules; these only mirror them for display */
+      /* the rate and the withdrawal fee come from the backend (the fee is
+         charged in dollars there); the minimums are this site's own */
       if (r.USD_KES) USD_KES = Number(r.USD_KES);
-      if (r.minDepositUsd) MIN_DEPOSIT = Number(r.minDepositUsd);
-      if (r.minWithdrawUsd) MIN_WITHDRAW = Number(r.minWithdrawUsd);
-      if (r.withdrawFeeUsd != null) WITHDRAW_FEE = Number(r.withdrawFeeUsd);
+      if (r.withdrawFeeUsd != null) WITHDRAW_FEE = Math.round(Number(r.withdrawFeeUsd) * USD_KES * 100) / 100;
       if (r.cardFeePct != null) CARD_FEE = Number(r.cardFeePct) / 100;
     })
       .catch(function () {});
   }
-  function kes(usd) { return 'KSh ' + Math.round(usd * USD_KES).toLocaleString('en-US'); }
+  /* amounts are already shillings here */
+  function kes(n) { return 'KSh ' + Math.round(Number(n) || 0).toLocaleString('en-US'); }
 
   /* the real account's balance, from the account card in the header */
   function realBalance() {
     var a = (global.orbisAccounts || []).filter(function (x) { return x.id === 'real'; })[0];
-    return a ? Number(String(a.amount).replace(/[^0-9.]/g, '')) || 0 : 0;
+    return a ? Number(a.num) || 0 : 0;
   }
   var REF_LINK = 'https://obisflow.com/r/ORBIS-4K92';
 
@@ -234,26 +238,24 @@
 
         '<div class="field" style="margin:16px 0 10px">' +
           '<label class="label" for="mAmt">Amount</label>' +
-          '<div class="input-wrap"><span class="input-prefix">$</span>' +
-            '<input class="input" id="mAmt" type="number" value="100" min="' + MIN_DEPOSIT + '" step="any" inputmode="decimal"></div>' +
+          '<div class="input-wrap"><span class="input-prefix input-prefix-ksh">KSh</span>' +
+            '<input class="input" id="mAmt" type="number" value="1000" min="' + MIN_DEPOSIT + '" step="any" inputmode="decimal"></div>' +
           '<p class="hint" id="mMin" style="margin-top:6px">Minimum ' + money(MIN_DEPOSIT) + '</p>' +
           '<div class="stake-row">' +
-            [20, 100, 250, 500].map(function (v) {
-              return '<button class="chip' + (v === 100 ? ' active' : '') + '" data-amt="' + v + '">' + v + '</button>';
+            [300, 500, 1000, 2500].map(function (v) {
+              return '<button class="chip' + (v === 1000 ? ' active' : '') + '" data-amt="' + v + '">' + v.toLocaleString('en-US') + '</button>';
             }).join('') +
           '</div>' +
         '</div>' +
 
         '<div class="kv"><span>' + (card ? 'Processor fee · 1.5%' : 'Fee') + '</span>' +
-          '<b class="mono" id="mFee">' + money(card ? 100 * CARD_FEE : 0) + '</b></div>' +
-        (mpesa ? '<div class="kv"><span>You pay by M-Pesa</span><b class="mono" id="mKes">' + kes(100) + '</b></div>' : '') +
+          '<b class="mono" id="mFee">' + money(card ? 1000 * CARD_FEE : 0) + '</b></div>' +
+        (mpesa ? '<div class="kv"><span>You pay by M-Pesa</span><b class="mono" id="mKes">' + kes(1000) + '</b></div>' : '') +
         '<div class="kv"><span>Credited</span><b class="mono" id="mNet">' +
-          money(card ? 100 * (1 - CARD_FEE) : 100) + '</b></div>' +
-        (mpesa ? '<p class="hint" style="margin-top:8px">At KSh <span id="mRate">' + USD_KES.toFixed(2) + '</span> to $1. ' +
-          'The rate is fixed when you approve the prompt.</p>' : '') +
+          money(card ? 1000 * (1 - CARD_FEE) : 1000) + '</b></div>' +
       '</div>' +
       '<div class="modal-ft">' +
-        '<button class="btn btn-primary btn-block btn-lg" id="mGo">' + cta(100) + '</button>' +
+        '<button class="btn btn-primary btn-block btn-lg" id="mGo">' + cta(1000) + '</button>' +
         (mpesa ? '<p class="hint center" style="margin-top:10px">Approve the prompt on your phone.</p>' : '') +
         (card ? '<p class="hint center" style="margin-top:10px">' +
                   'Paystack takes the card details on its own secure page. ' +
@@ -270,10 +272,7 @@
         var low = v < MIN_DEPOSIT;
         root.querySelector('#mFee').textContent = money(fee);
         root.querySelector('#mNet').textContent = money(Math.max(0, v - fee));
-        if (mpesa) {
-          root.querySelector('#mKes').textContent = kes(v);
-          root.querySelector('#mRate').textContent = USD_KES.toFixed(2);
-        }
+        if (mpesa) root.querySelector('#mKes').textContent = kes(v);
         root.querySelector('#mMin').classList.toggle('hint-err', low && amt.value !== '');
         go.disabled = low;
         go.textContent = cta(v);
@@ -340,7 +339,7 @@
     var AVAILABLE = realBalance();
     /* the fee comes on top, so the most you can take out is the balance less the fee */
     var MAX = Math.max(0, Math.floor((AVAILABLE - WITHDRAW_FEE) * 100) / 100);
-    var start = MAX >= MIN_WITHDRAW ? Math.min(MAX, 50) : MIN_WITHDRAW;
+    var start = MAX >= MIN_WITHDRAW ? Math.min(MAX, 1000) : MIN_WITHDRAW;
 
     var html =
       '<div class="modal-bd">' +
@@ -356,12 +355,12 @@
 
         '<div class="field" style="margin:16px 0 10px">' +
           '<label class="label" for="mAmt">Amount to receive</label>' +
-          '<div class="input-wrap"><span class="input-prefix">$</span>' +
+          '<div class="input-wrap"><span class="input-prefix input-prefix-ksh">KSh</span>' +
             '<input class="input" id="mAmt" type="number" value="' + start + '" min="' + MIN_WITHDRAW + '" step="any" inputmode="decimal"></div>' +
           '<p class="hint" id="mMin" style="margin-top:6px">Minimum ' + money(MIN_WITHDRAW) + ', plus the ' + money(WITHDRAW_FEE) + ' fee</p>' +
           '<div class="stake-row">' +
-            [5, 20, 50].map(function (v) {
-              return '<button class="chip" data-amt="' + v + '">' + v + '</button>';
+            [500, 1000, 2500].map(function (v) {
+              return '<button class="chip" data-amt="' + v + '">' + v.toLocaleString('en-US') + '</button>';
             }).join('') +
             '<button class="chip" data-amt="' + MAX + '">All</button>' +
           '</div>' +
@@ -372,8 +371,6 @@
         (mpesa ? '<div class="kv"><span>To your M-Pesa</span><b class="mono" id="mKes"></b></div>' : '') +
         '<div class="kv"><span>Platform fee</span><b class="mono">' + money(WITHDRAW_FEE) + '</b></div>' +
         '<div class="kv"><span>Taken from your balance</span><b class="mono" id="mTotal"></b></div>' +
-        (mpesa ? '<p class="hint" style="margin-top:8px">At KSh <span id="mRate">' + USD_KES.toFixed(2) + '</span> to $1. ' +
-          'The rate is fixed when the withdrawal is approved.</p>' : '') +
       '</div>' +
       '<div class="modal-ft">' +
         '<button class="btn btn-dark btn-block btn-lg" id="mGo"></button>' +
@@ -389,10 +386,7 @@
         var over = total > AVAILABLE;
         root.querySelector('#mNet').textContent = money(v);
         root.querySelector('#mTotal').textContent = money(total);
-        if (mpesa) {
-          root.querySelector('#mKes').textContent = kes(v);
-          root.querySelector('#mRate').textContent = USD_KES.toFixed(2);
-        }
+        if (mpesa) root.querySelector('#mKes').textContent = kes(v);
         root.querySelector('#mMin').classList.toggle('hint-err', low && amt.value !== '');
         root.querySelectorAll('[data-amt]').forEach(function (c) {
           c.classList.toggle('active', Number(c.dataset.amt) === v);
@@ -1242,11 +1236,11 @@
   function amountField(value, min) {
     return '<div class="field" style="margin:0 0 10px">' +
         '<label class="label" for="mAmt">Amount</label>' +
-        '<div class="input-wrap"><span class="input-prefix">$</span>' +
+        '<div class="input-wrap"><span class="input-prefix input-prefix-ksh">KSh</span>' +
           '<input class="input" id="mAmt" type="number" value="' + value + '" min="' + min + '" step="any" inputmode="decimal"></div>' +
         '<p class="hint" id="mMin" style="margin-top:6px">Minimum ' + money(min) + '</p>' +
-        '<div class="stake-row">' + [min, 15, 30, 50].map(function (v) {
-          return '<button class="chip" data-amt="' + v + '">' + v + '</button>';
+        '<div class="stake-row">' + [min, 500, 1000, 2500].map(function (v) {
+          return '<button class="chip" data-amt="' + v + '">' + v.toLocaleString('en-US') + '</button>';
         }).join('') + '</div>' +
       '</div>';
   }
@@ -1261,7 +1255,7 @@
 
       var html =
         '<div class="modal-bd">' +
-          amountField(pre.amount || 20, MIN_DEPOSIT) +
+          amountField(pre.amount || 1000, MIN_DEPOSIT) +
           '<p class="label" style="margin:14px 0 8px">Send the prompt to</p>' +
           '<div class="stack-sm" id="mNums">' +
             saved.map(function (m) {
@@ -1280,7 +1274,6 @@
             esc(pre.phone || prof.phone || '') + '"' + (chosen ? ' hidden' : '') + '>' +
           '<div class="kv" style="margin-top:14px"><span>You pay by M-Pesa</span><b class="mono" id="mKes"></b></div>' +
           '<div class="kv"><span>Credited</span><b class="mono" id="mNet"></b></div>' +
-          '<p class="hint" style="margin-top:8px">At KSh ' + USD_KES.toFixed(2) + ' to $1.</p>' +
         '</div>' +
         '<div class="modal-ft"><button class="btn btn-primary btn-block btn-lg" id="mGo"></button>' +
           '<p class="hint center" style="margin-top:10px">A prompt appears on the phone. Enter your M-Pesa PIN to approve it.</p></div>';
@@ -1389,7 +1382,7 @@
   function liveCardDeposit() {
     var html =
       '<div class="modal-bd">' +
-        amountField(20, MIN_DEPOSIT) +
+        amountField(1000, MIN_DEPOSIT) +
         '<div class="kv"><span>Processor fee · ' + (CARD_FEE * 100).toFixed(1) + '%</span><b class="mono" id="mFee"></b></div>' +
         '<div class="kv"><span>Credited</span><b class="mono" id="mNet"></b></div>' +
       '</div>' +
@@ -1493,7 +1486,7 @@
   function liveUsdtDeposit() {
     var html =
       '<div class="modal-bd">' +
-        amountField(50, MIN_DEPOSIT) +
+        amountField(1000, MIN_DEPOSIT) +
         '<p class="hint" style="margin-top:4px">You get an exact amount to send, to the cent. ' +
           'Sending exactly that is how your deposit is recognised and credited automatically.</p>' +
       '</div>' +

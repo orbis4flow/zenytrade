@@ -53,6 +53,13 @@
         <img class="chart-skyline sky-on-light" src="/assets/img/skyline-ink.svg" alt="" aria-hidden="true">
         <img class="chart-skyline sky-on-dark" src="/assets/img/skyline.svg" alt="" aria-hidden="true">
         <canvas id="mainChart"></canvas>
+        <!-- buy / sell pressure: green over red, how far the live candle has moved -->
+        <div class="press-v" id="press" role="img" aria-label="Buy pressure 50%, sell pressure 50%"
+             title="How far the current candle has moved, against the last twenty">
+          <span class="press-b num">50%</span>
+          <span class="press-track"><i style="height:50%"></i></span>
+          <span class="press-s num">50%</span>
+        </div>
         <div class="chart-zoom">
           <button id="zoomIn" aria-label="Zoom in"><i data-lucide="plus" class="i-sm"></i></button>
           <button id="zoomOut" aria-label="Zoom out"><i data-lucide="minus" class="i-sm"></i></button>
@@ -83,18 +90,18 @@
                 <i data-lucide="minus" class="i-sm"></i>
               </button>
               <span class="stepper-val">
-                <span class="cur">$</span>
-                <input id="stake" type="number" value="25" min="1" step="1" aria-label="Stake">
+                <span class="cur">KSh</span>
+                <input id="stake" type="number" value="200" min="150" step="50" aria-label="Stake">
               </span>
               <button type="button" class="step-btn" data-step="1" aria-label="Increase stake">
                 <i data-lucide="plus" class="i-sm"></i>
               </button>
             </div>
             <div class="stake-row">
-              <button class="chip" data-stake="10">10</button>
-              <button class="chip active" data-stake="25">25</button>
-              <button class="chip" data-stake="50">50</button>
-              <button class="chip" data-stake="100">100</button>
+              <button class="chip active" data-stake="200">200</button>
+              <button class="chip" data-stake="500">500</button>
+              <button class="chip" data-stake="1000">1,000</button>
+              <button class="chip" data-stake="2000">2,000</button>
             </div>
             <div class="fund-note" id="fundNote" hidden>
               <i data-lucide="wallet" class="i-sm"></i>
@@ -108,11 +115,11 @@
           <div class="trade-btns">
             <button class="btn-up" data-dir="Rise">
               <span class="tb-main"><i data-lucide="arrow-up" class="i-sm"></i>Buy</span>
-              <span class="tb-sub" id="upSub">88% · $47.00</span>
+              <span class="tb-sub" id="upSub">88% · KSh 6,110</span>
             </button>
             <button class="btn-down" data-dir="Fall">
               <span class="tb-main"><i data-lucide="arrow-down" class="i-sm"></i>Sell</span>
-              <span class="tb-sub" id="downSub">88% · $47.00</span>
+              <span class="tb-sub" id="downSub">88% · KSh 6,110</span>
             </button>
           </div>
         </div>
@@ -122,8 +129,8 @@
             <label class="label" for="aStake">Stake per trade</label>
             <div class="stepper">
               <button type="button" class="step-btn" data-astep="-1" aria-label="Decrease"><i data-lucide="minus" class="i-sm"></i></button>
-              <span class="stepper-val"><span class="cur">$</span>
-                <input id="aStake" type="number" value="10" min="1" step="1" aria-label="Stake per trade"></span>
+              <span class="stepper-val"><span class="cur">KSh</span>
+                <input id="aStake" type="number" value="200" min="150" step="50" aria-label="Stake per trade"></span>
               <button type="button" class="step-btn" data-astep="1" aria-label="Increase"><i data-lucide="plus" class="i-sm"></i></button>
             </div>
           </div>
@@ -131,16 +138,16 @@
           <div class="auto-row">
             <span class="lr-tx"><b>Target profit</b><span>Stop when reached</span></span>
             <span class="auto-amt input-wrap">
-              <span class="input-prefix">$</span>
-              <input class="input" id="aTarget" type="number" value="50" min="1">
+              <span class="input-prefix input-prefix-ksh">KSh</span>
+              <input class="input" id="aTarget" type="number" value="5000" min="100">
             </span>
           </div>
 
           <div class="auto-row">
             <span class="lr-tx"><b>Stop loss</b><span>Stop when reached</span></span>
             <span class="auto-amt input-wrap">
-              <span class="input-prefix">$</span>
-              <input class="input" id="aLoss" type="number" value="30" min="1">
+              <span class="input-prefix input-prefix-ksh">KSh</span>
+              <input class="input" id="aLoss" type="number" value="3000" min="100">
             </span>
           </div>
 
@@ -151,7 +158,7 @@
 
           <div class="payout" style="margin:14px 0">
             <div><span>Session</span><b class="mono" id="aSession">Not running</b></div>
-            <div style="text-align:right"><span>Net</span><b class="mono" id="aNet">$0.00</b></div>
+            <div style="text-align:right"><span>Net</span><b class="mono" id="aNet">KSh 0.00</b></div>
           </div>
 
           <p class="hint center" style="margin-bottom:12px">
@@ -330,8 +337,30 @@
   document.addEventListener('click', function () { if (!menu.hidden) openMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openMenu(false); });
 
+  /* ---------------------------------------------- buy / sell pressure -- */
+  /* Not a count of other traders: how far the live candle has moved from its
+     open, against the typical size of the last twenty. Up strongly, mostly
+     green; down strongly, mostly red; flat, about even. Eased so it drifts. */
+  var press = 50;
+  function updatePress() {
+    var bars = chart && chart.data, box = $('#press');
+    if (!box || !bars || bars.length < 2) return;
+    var last = bars[bars.length - 1], from = Math.max(0, bars.length - 21), sum = 0, n = 0;
+    for (var i = from; i < bars.length - 1; i++) { sum += bars[i].h - bars[i].l; n++; }
+    var typical = (n ? sum / n : 0) || 1e-9;
+    var t = Math.max(-1, Math.min(1, (last.c - last.o) / typical));
+    press += (50 + 38 * t - press) * 0.25;
+    press = Math.max(6, Math.min(94, press));
+    var b = Math.round(press), s = 100 - b;
+    box.querySelector('i').style.height = b + '%';
+    box.querySelector('.press-b').textContent = b + '%';
+    box.querySelector('.press-s').textContent = s + '%';
+    box.setAttribute('aria-label', 'Buy pressure ' + b + '%, sell pressure ' + s + '%');
+  }
+
   /* ------------------------------------------------------------ chart -- */
   function onPrice(p) {
+    try { updatePress(); } catch (e) {}
     $('#price').textContent = p.toLocaleString('en-US', {
       minimumFractionDigits: current.dp, maximumFractionDigits: current.dp
     });
@@ -447,6 +476,8 @@
   /* a visitor has no balance yet: the buttons stay live and lead to sign-up */
   var guest = !!(window.orbisGuest && window.orbisGuest());
 
+  var MIN_STAKE = 150;    /* KSh: the backend's floor is $1 */
+
   function calc() {
     var stake = Number($('#stake').value) || 0;
     var payout = stake + stake * (current.payout / 100);
@@ -477,8 +508,8 @@
     b.addEventListener('click', function () {
       var el = $('#stake');
       var v = Number(el.value) || 0;
-      var step = v >= 20 ? 5 : 1;
-      el.value = Math.max(1, v + step * Number(b.dataset.step));
+      var step = v >= 1000 ? 500 : v >= 500 ? 100 : 50;
+      el.value = Math.max(150, v + step * Number(b.dataset.step));
       calc();
     });
   });
@@ -520,12 +551,7 @@
     OrbisAPI.get('/preferences').then(function (p) {
       if (!p) return;
       prefs = p;
-      if (!params.get('stake')) {
-        $('#stake').value = p.defaultStake;
-        document.querySelectorAll('[data-stake]').forEach(function (c) {
-          c.classList.toggle('active', Number(c.dataset.stake) === p.defaultStake);
-        });
-      }
+      /* the saved default stake is a dollar figure from the shared backend; this site starts from its own */
       if (!params.get('tf')) {
         document.querySelectorAll('.tf button').forEach(function (b) {
           if (b.textContent.trim() === p.defaultDuration) {
@@ -567,6 +593,7 @@
       }
       if (placing) return;
       var stake = Number($('#stake').value) || 0;
+      if (stake < MIN_STAKE) { window.orbisToast('The minimum stake is ' + OrbisData.money(MIN_STAKE), 'triangle-alert'); return; }
       if (shortBy(stake) || blocked()) { calc(); window.orbisToast(shortMsg(), 'wallet'); return; }
       confirmFirst(b.dataset.dir, stake, function () { place(b, stake); });
     });
@@ -667,7 +694,7 @@
     document.querySelectorAll('[data-astep]').forEach(function (b) {
       b.addEventListener('click', function () {
         var v = Number(stake.value) || 0;
-        stake.value = Math.max(1, v + (v >= 20 ? 5 : 1) * Number(b.dataset.astep));
+        stake.value = Math.max(150, v + (v >= 1000 ? 500 : v >= 500 ? 100 : 50) * Number(b.dataset.astep));
         autoFunds();
       });
     });
@@ -722,6 +749,7 @@
     run.addEventListener('click', function () {
       if (running) return stop('by you');
 
+      if ((Number(stake.value) || 0) < MIN_STAKE) { window.orbisToast('The minimum stake is ' + OrbisData.money(MIN_STAKE), 'triangle-alert'); return; }
       if (shortBy(Number(stake.value) || 0) || blocked()) { autoFunds(); window.orbisToast(shortMsg(), 'wallet'); return; }
       pnl = 0; trades = 0; wins = 0; staked = 0; best = 0; worst = 0;
       started = Date.now(); market = current.sym;

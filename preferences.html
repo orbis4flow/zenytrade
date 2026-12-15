@@ -25,8 +25,8 @@
       <div class="row-line">
         <div><b>Default stake</b><span>Pre-filled on the ticket</span></div>
         <div class="input-wrap" style="width:130px">
-          <span class="input-prefix">$</span>
-          <input class="input" type="number" value="25" min="1" step="1" id="pStake">
+          <span class="input-prefix input-prefix-ksh">KSh</span>
+          <input class="input" type="number" value="200" min="150" step="50" id="pStake">
         </div>
       </div>
       <div class="row-line">
@@ -74,14 +74,14 @@
   var $ = function (id) { return document.getElementById(id); };
   var P = null;
 
-  function money(n) { return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+  function money(n) { return 'KSh ' + Math.round(Number(n)).toLocaleString('en-US'); }
   function day(iso) { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function busy(btn, label) { return window.orbisBusy ? window.orbisBusy(btn, label) : function () {}; }
   function cache(p) { try { localStorage.setItem('orbisflow-prefs', JSON.stringify(p)); } catch (e) {} }
 
   function paint(p) {
     P = p; cache(p);
-    $('pStake').value = p.defaultStake;
+    $('pStake').value = Math.round(p.defaultStake);
     $('pDuration').value = p.defaultDuration;
     document.querySelectorAll('[data-pref]').forEach(function (sw) {
       var on = !!p[{ confirm_trades: 'confirmTrades', settlement_notifications: 'settlementNotifications',
@@ -107,7 +107,7 @@
 
   $('pStake').addEventListener('change', function () {
     var v = Number(this.value);
-    if (v >= 1) save({ default_stake: v });
+    if (v >= 150) save({ default_stake: v });
   });
   $('pDuration').addEventListener('change', function () { save({ default_duration: this.value }); });
   document.querySelectorAll('[data-pref]').forEach(function (sw) {
@@ -123,11 +123,11 @@
     M.open('Trading limits',
       '<div class="modal-bd">' +
         '<div class="field"><label class="label" for="lDep">Daily deposit limit</label>' +
-          '<div class="input-wrap"><span class="input-prefix">$</span><input class="input" id="lDep" type="number" min="1" ' +
-          'placeholder="No limit" value="' + (L.depositDaily || '') + '"></div></div>' +
+          '<div class="input-wrap"><span class="input-prefix input-prefix-ksh">KSh</span><input class="input" id="lDep" type="number" min="1" ' +
+          'placeholder="No limit" value="' + (L.depositDaily ? Math.round(L.depositDaily) : '') + '"></div></div>' +
         '<div class="field"><label class="label" for="lLoss">Daily loss limit</label>' +
-          '<div class="input-wrap"><span class="input-prefix">$</span><input class="input" id="lLoss" type="number" min="1" ' +
-          'placeholder="No limit" value="' + (L.lossDaily || '') + '"></div></div>' +
+          '<div class="input-wrap"><span class="input-prefix input-prefix-ksh">KSh</span><input class="input" id="lLoss" type="number" min="1" ' +
+          'placeholder="No limit" value="' + (L.lossDaily ? Math.round(L.lossDaily) : '') + '"></div></div>' +
         '<p class="hint">Deposits above the limit are refused, and real-money trading stops once the day\'s losses ' +
           'reach it. Both reset at midnight, Nairobi time. Leave a box empty for no limit.</p>' +
       '</div>' +

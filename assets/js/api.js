@@ -57,6 +57,66 @@ var API_BASE = 'https://backend-1-u3ll.onrender.com';
     location.replace('/login' + (next && next !== '/' ? '?next=' + encodeURIComponent(next) : ''));
   }
 
+  /* ----------------------------------------------------------- currency --- */
+  /* This site speaks Kenyan shillings. The API keeps every amount in US
+     dollars (one backend serves more than one site), so the conversion
+     happens here, once, at the door: what the person types is turned into
+     dollars on the way out, and the money fields in every answer are turned
+     into shillings on the way in. Nothing else in the UI sees a dollar. */
+  var RATE_KEY = 'zenytrade-usd-kes';
+  var RATE = 130.01;
+  try { var saved = parseFloat(localStorage.getItem(RATE_KEY)); if (saved > 50 && saved < 500) RATE = saved; } catch (e) {}
+
+  /* the money fields the API returns, in dollars */
+  var MONEY_KEYS = { balance: 1, stake: 1, returned: 1, profit: 1, pl: 1, turnover: 1, amount: 1, amountUsd: 1,
+                     netUsd: 1, feeUsd: 1, creditedUsd: 1, earned: 1, paid: 1, pending: 1, risk: 1,
+                     defaultStake: 1, depositDaily: 1, lossDaily: 1 };
+
+  function toKsh(usd) { return Math.round(usd * RATE * 100) / 100; }
+
+  /* KSh → dollars to the cent. For an M-Pesa deposit ('up') the backend asks
+     the phone for ceil(dollars × rate) shillings and for a withdrawal ('down')
+     pays floor(...), so the cent is picked that makes that figure the one the
+     person typed, or the nearest one when the cents cannot hit it exactly. */
+  function toUsd(ksh, mode) {
+    ksh = Number(ksh) || 0;
+    if (!mode) return Math.round(ksh / RATE * 100) / 100;
+    var c0 = Math.floor(ksh / RATE * 100), best = null;
+    for (var c = c0 - 1; c <= c0 + 2; c++) {
+      if (c < 1) continue;
+      var k = mode === 'up' ? Math.ceil(c / 100 * RATE - 1e-9) : Math.floor(c / 100 * RATE + 1e-9);
+      var d = Math.abs(k - ksh);
+      if (best === null || d < best.d) best = { c: c, d: d };
+    }
+    return (best ? best.c : Math.max(1, c0)) / 100;
+  }
+
+  function inKsh(data, key) {
+    if (Array.isArray(data)) return data.map(function (x) { return inKsh(x); });
+    if (data && typeof data === 'object') {
+      var out = {};
+      Object.keys(data).forEach(function (k) {
+        var v = data[k];
+        out[k] = (typeof v === 'number' && MONEY_KEYS[k]) ? toKsh(v) : inKsh(v, k);
+      });
+      return out;
+    }
+    return data;
+  }
+
+  function outUsd(path, body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return body;
+    var mode = path.indexOf('/payments/withdraw') === 0 ? 'down' : path.indexOf('/payments/deposit') === 0 ? 'up' : null;
+    var out = {};
+    Object.keys(body).forEach(function (k) { out[k] = body[k]; });
+    if (typeof out.amount_usd === 'number') out.amount_usd = toUsd(out.amount_usd, mode);
+    if (typeof out.stake === 'number') out.stake = toUsd(out.stake);
+    ['default_stake', 'deposit_daily', 'loss_daily'].forEach(function (k) {
+      if (typeof out[k] === 'number') out[k] = toUsd(out[k]);
+    });
+    return out;
+  }
+
   /* ---------------------------------------------------------- requests --- */
   function ApiError(message, status) {
     var e = new Error(message);
@@ -87,8 +147,9 @@ var API_BASE = 'https://backend-1-u3ll.onrender.com';
     var headers = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (s && s.access_token) headers.Authorization = 'Bearer ' + s.access_token;
+    var wire = body !== undefined ? outUsd(path, body) : undefined;
 
-    return fetch(BASE + path, { method: method, headers: headers, body: body !== undefined ? JSON.stringify(body) : undefined })
+    return fetch(BASE + path, { method: method, headers: headers, body: wire !== undefined ? JSON.stringify(wire) : undefined })
       .catch(function () { throw ApiError('Could not reach obisflow. Check your connection.', 0); })
       .then(function (r) {
         if (r.status === 401 && s && s.refresh_token && !retried && path.indexOf('/auth/') !== 0) {
@@ -114,7 +175,7 @@ var API_BASE = 'https://backend-1-u3ll.onrender.com';
             }
             throw err;
           }
-          return data;
+          return path.indexOf('/rates') === 0 ? data : inKsh(data);
         });
       });
   }
@@ -191,8 +252,11 @@ var API_BASE = 'https://backend-1-u3ll.onrender.com';
     });
   }
 
+  /* amounts reach here already in shillings */
   function money(n) {
-    return (n < 0 ? '-' : '') + '$' + Math.abs(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    n = Number(n) || 0;
+    var a = Math.abs(n), dp = a >= 100 ? 0 : 2;
+    return (n < 0 ? '-' : '') + 'KSh ' + a.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
   }
 
   global.OrbisAPI = {
@@ -212,6 +276,15 @@ var API_BASE = 'https://backend-1-u3ll.onrender.com';
     isEmpty: isEmpty,
     empty: emptyHTML,
     loading: loadingHTML,
-    money: money
+    money: money,
+    cur: { rate: function () { return RATE; }, toUsd: toUsd, toKsh: toKsh }
   };
+
+  /* keep the rate in step with the backend's (it is the rate M-Pesa is charged at) */
+  if (BASE) {
+    get('/rates').then(function (r) {
+      var v = r && Number(r.USD_KES);
+      if (v > 50 && v < 500) { RATE = v; try { localStorage.setItem(RATE_KEY, String(v)); } catch (e) {} }
+    }).catch(function () {});
+  }
 })(window);

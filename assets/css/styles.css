@@ -2543,14 +2543,13 @@ body{ font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,
 .chip:hover{ color:var(--ink); border-color:var(--line-strong); }
 .chip.active{ color:var(--ink); border-color:var(--brand-strong); background:var(--brand-tint); }
 .payout{ background:var(--panel-2); border:1px solid var(--line-soft); }
-/* Buy and Sell are two full-width bars, one over the other */
-.trade-btns{ grid-template-columns:1fr; gap:8px; }
-.btn-up,.btn-down{ height:46px; flex-direction:row; font-size:15px; font-weight:600; }
+/* Buy and Sell sit side by side, on one line */
+.trade-btns{ grid-template-columns:1fr 1fr; gap:8px; }
+.btn-up,.btn-down{ height:52px; flex-direction:column; gap:1px; font-size:15px; font-weight:600; }
 .btn-up{ background:var(--up-deep); } .btn-up:hover{ background:#15803D; }
 .btn-down{ background:var(--down-deep); } .btn-down:hover{ background:#DC2626; }
 .btn-up .tb-main,.btn-down .tb-main{ display:inline-flex; align-items:center; gap:6px; }
-.btn-up .tb-sub,.btn-down .tb-sub{ font-size:11px; font-weight:500; opacity:.8; margin-left:6px; }
-.btn-up,.btn-down{ gap:0; }
+.btn-up .tb-sub,.btn-down .tb-sub{ font-size:10.5px; font-weight:500; opacity:.85; white-space:nowrap; }
 .card,.card-flat{ background:var(--panel); border:1px solid var(--line); }
 
 /* ---------------------------------------------------- sign in / up ------ */
@@ -2567,3 +2566,26 @@ body{ font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,
 .btn-google{ background:transparent; border:1px solid var(--line); }
 .auth-foot a,.auth-legal a{ color:var(--brand); }
 .check a{ color:var(--brand); }
+
+/* ------------------------------------------- buy / sell pressure column -- */
+/* a slim green-over-red column down the right edge of the chart: the buy
+   share on top, the sell share underneath */
+.chart-stage .press-v{
+  position:absolute; top:0; right:0; bottom:0; width:30px; z-index:2;
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  padding:6px 0 26px; font-size:10px; font-weight:700; line-height:1; user-select:none;
+}
+.chart-stage canvas{ inset:0 30px 0 0; width:calc(100% - 30px); }
+.press-v .press-b{ color:var(--up); }
+.press-v .press-s{ color:var(--down); }
+.press-v .press-track{ flex:1; width:6px; border-radius:999px; background:var(--down-deep); overflow:hidden; position:relative; }
+.press-v .press-track i{
+  position:absolute; top:0; left:0; right:0; display:block; background:var(--up-deep);
+  transition:height .9s ease-out; box-shadow:0 2px 0 rgba(255,255,255,.85);
+}
+@media (prefers-reduced-motion:reduce){ .press-v .press-track i{ transition:none; } }
+
+/* amounts are in shillings: the currency tag is a word, not a symbol */
+.input-prefix-ksh{ font-size:11px; font-weight:600; letter-spacing:.04em; }
+.input-prefix-ksh ~ .input{ padding-left:50px; }
+.stepper-val .cur{ font-size:11px; font-weight:600; letter-spacing:.04em; }
