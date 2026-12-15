@@ -8,7 +8,7 @@
   'use strict';
 
   var instances = [];
-  var STEP_PX = 6;          /* width per candle on a wide chart, close to a phone's density */
+  var STEP_PX = 12;         /* width per candle on a wide chart: big, readable bars like ZenyTrade's */
 
   function themeColors(el) {
     var cs = getComputedStyle(el || document.documentElement);
@@ -55,10 +55,10 @@
     this.cv = canvas;
     this.ctx = canvas.getContext('2d');
     this.count = opts.count || 720;        /* candles kept in memory: enough to fill a wide monitor */
-    this.defaultView = opts.view || 72;    /* candles drawn on a phone-sized chart */
+    this.defaultView = opts.view || 18;    /* candles drawn on a phone-sized chart */
     this.view = this.defaultView;          /* candles actually drawn */
     this.zoomK = 1;                        /* the user's zoom, relative to what fits the width */
-    this.minView = 24;
+    this.minView = 10;
     this.vol = opts.vol || 0.0018;
     this.data = generate(this.count, opts.start || 1.0865, this.vol, opts.seed || 7);
     this.onZoom = opts.onZoom || function () {};
@@ -209,7 +209,7 @@
 
     var series = this.visible();
     var step = plotW / series.length;
-    var bw = Math.max(2, Math.min(18, step * 0.62));
+    var bw = Math.max(2, Math.min(26, step * 0.62));
 
     if (this.type === 'line') {
       /* one colour for the whole line, the way every real platform draws it.
