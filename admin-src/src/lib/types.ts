@@ -37,7 +37,7 @@ export type Trade = {
   staged?: boolean
 }
 
-export const METHOD: Record<string, string> = { mpesa: 'M-Pesa', card: 'Card', bank: 'Bank', usdt: 'USDT', referral: 'Referral', admin: 'obisflow' }
+export const METHOD: Record<string, string> = { mpesa: 'M-Pesa', card: 'Card', bank: 'Bank', usdt: 'USDT', referral: 'Referral', admin: 'ZenyTrade' }
 
 export type Bucket = { count: number; amount: number; net: number; fee: number; kes: number; users: number }
 export type Totals = { byStatus: Partial<Record<'completed' | 'pending' | 'waiting' | 'failed', Bucket>>; count: number }

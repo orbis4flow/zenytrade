@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 export type Theme = 'light' | 'dark'
-const KEY = 'obisflow.admin.theme'
+const KEY = 'zenytrade.admin.theme'
 
 function initial(): Theme {
   try {

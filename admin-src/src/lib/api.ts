@@ -1,12 +1,12 @@
 /**
- * Client for the obisflow admin API (/admin on the API). The admin token is
+ * Client for the ZenyTrade admin API (/admin on the API). The admin token is
  * kept in sessionStorage: it lasts for this tab and is gone when the browser
  * closes.
  */
 
 export const API_URL = ((import.meta.env.VITE_API_URL as string | undefined) ?? 'https://backend-1-u3ll.onrender.com').replace(/\/$/, '')
 
-const TOKEN_KEY = 'obisflow.admin.token'
+const TOKEN_KEY = 'zenytrade.admin.token'
 
 export function loadToken() {
   try {

@@ -1,9 +1,9 @@
 /* ==========================================================================
-   obisflow, data layer
+   ZenyTrade, data layer
    Every page that shows account data asks through here.
 
    ┌──────────────────────────────────────────────────────────────────────┐
-   │ API_BASE: the address of the obisflow API (the backend on Render). │
+   │ API_BASE: the address of the ZenyTrade API (the backend on Render). │
    │ Empty = offline: pages show their empty states and the auth forms   │
    │ and payments run their local simulation.                            │
    └──────────────────────────────────────────────────────────────────────┘ */
@@ -150,7 +150,7 @@ var API_BASE = 'https://backend-1-u3ll.onrender.com';
     var wire = body !== undefined ? outUsd(path, body) : undefined;
 
     return fetch(BASE + path, { method: method, headers: headers, body: wire !== undefined ? JSON.stringify(wire) : undefined })
-      .catch(function () { throw ApiError('Could not reach obisflow. Check your connection.', 0); })
+      .catch(function () { throw ApiError('Could not reach ZenyTrade. Check your connection.', 0); })
       .then(function (r) {
         if (r.status === 401 && s && s.refresh_token && !retried && path.indexOf('/auth/') !== 0) {
           return refresh().then(function () { return request(method, path, body, true); }, function (err) {

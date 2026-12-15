@@ -1,4 +1,4 @@
-/* obisflow, ISO 3166-1 alpha-2 codes, matching the flagcdn codes used elsewhere. */
+/* ZenyTrade, ISO 3166-1 alpha-2 codes, matching the flagcdn codes used elsewhere. */
 (function (g) {
   g.OrbisCountries = [
     ['af','Afghanistan'],

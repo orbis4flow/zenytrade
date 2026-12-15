@@ -1,5 +1,5 @@
 /* ==========================================================================
-   obisflow, sign-up and log-in against the API
+   ZenyTrade, sign-up and log-in against the API
    Offline (no API_BASE), the forms keep their local simulation.
 
    Supabase sends people back to /login with the session in the URL

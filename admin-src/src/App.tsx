@@ -85,7 +85,7 @@ function SignIn({ onSignedIn, error: initialError }: { onSignedIn: (token: strin
           <p className="text-[2rem] font-semibold leading-tight tracking-[-0.02em]">Withdrawals, deposits, users and the price feed, in one place.</p>
           <p className="mt-4 text-sm leading-relaxed text-paper/60">Every change made here is logged with who made it and where from.</p>
         </div>
-        <p className="relative z-10 text-xs text-paper/45">obisflow Markets Ltd. · Nairobi</p>
+        <p className="relative z-10 text-xs text-paper/45">ZenyTrade Markets Ltd. · Nairobi</p>
         <img src={`${import.meta.env.BASE_URL}skyline.svg`} alt="" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 w-full opacity-10" />
       </aside>
 

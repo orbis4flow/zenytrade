@@ -26,7 +26,7 @@ type Result = { ok: boolean; detail: string; ms: number; at: string; running?: b
 
 function diagnostic(label: string, r: Result) {
   return [
-    'obisflow admin, test bench',
+    'ZenyTrade admin, test bench',
     `test:    ${label}`,
     `when:    ${r.at}`,
     `api:     ${API_URL}`,

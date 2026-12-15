@@ -1,5 +1,5 @@
 /* ==========================================================================
-   obisflow, canvas candlestick chart
+   ZenyTrade, canvas candlestick chart
    Colours are read from the active theme, so light/dark just works.
    With the API connected, live() loads the server's price history and push()
    adds each new price; without it the chart runs its own random walk.

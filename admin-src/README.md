@@ -1,15 +1,15 @@
-# obisflow Admin
+# ZenyTrade Admin
 
-The admin site for obisflow: withdrawals to pay, deposits, users, payment
+The admin site for ZenyTrade: withdrawals to pay, deposits, users, payment
 methods to verify, trades, the live price feed, and a log of every change made
 here. Light and dark themes.
 
 It is a standalone Vite + React app in its own repository, deployed to Vercel.
-The API it talks to is the obisflow backend on Render.
+The API it talks to is the ZenyTrade backend on Render.
 
 ## How it signs in
 
-The admin API exists only when the obisflow API has `ADMIN_TOKEN` set (32+
+The admin API exists only when the ZenyTrade API has `ADMIN_TOKEN` set (32+
 characters). This site asks for that token and keeps it in `sessionStorage`,
 so it lasts for the tab and is gone when the browser closes. Wrong tokens are
 limited to 10 attempts per 15 minutes per address.
@@ -49,12 +49,12 @@ ADMIN_TOKEN=<32+ characters> ADMIN_URL=http://localhost:5176 uvicorn app.main:ap
 1. Import this repository in Vercel. `vercel.json` sets the build, the SPA
    fallback, and `noindex` / no-framing headers.
 2. Set `VITE_API_URL` to the API (`https://backend-1-u3ll.onrender.com`).
-3. Give it a domain, e.g. `admin.obisflow.com`.
+3. Give it a domain, e.g. `admin.zenytrade.com`.
 4. On Render, for the API:
    - run the backend's `sql/009_admin.sql` in Supabase first
    - set `ADMIN_TOKEN` to a long random value:
      `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`
-   - set `ADMIN_URL` to this site's address, e.g. `https://admin.obisflow.com`;
+   - set `ADMIN_URL` to this site's address, e.g. `https://admin.zenytrade.com`;
      the API always allows it
 
 Keep the token in a password manager: anyone with it can see every user and

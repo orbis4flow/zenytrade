@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "obisflow admin: users, money, trades and the price feed.",
+  "description": "ZenyTrade admin: users, money, trades and the price feed.",
   "scripts": {
     "dev": "vite --port 5177",
     "build": "tsc --noEmit && vite build",

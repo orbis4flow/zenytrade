@@ -379,7 +379,7 @@
           '<h4 class="fa-q">Before we assess your answers</h4>' +
           '<label class="check" style="margin-top:6px"><input type="checkbox" data-ack>' +
             '<span>I understand that every binary contract can lose its whole stake, and that nothing on ' +
-            'obisflow is investment advice. See the <a href="/terms" target="_blank" rel="noopener">Terms</a>.</span></label>' +
+            'ZenyTrade is investment advice. See the <a href="/terms" target="_blank" rel="noopener">Terms</a>.</span></label>' +
           '<label class="check" style="margin-top:12px"><input type="checkbox" data-true>' +
             '<span>The answers I have given are true and complete.</span></label>' +
         '</div>' +
@@ -461,7 +461,7 @@
           '<input class="input" id="txC" autocomplete="country-name" placeholder="e.g. Kenya" value="' + esc(cur.country || '') + '"></div>' +
         '<div class="field"><label class="label" for="txN">Tax identification number</label>' +
           '<input class="input" id="txN" placeholder="Your KRA PIN or national tax number" value="' + esc(cur.tin || '') + '"></div>' +
-        '<label class="check"><input type="checkbox" id="txOk"><span>I confirm this is my only country of tax residence, or I will tell obisflow if that changes.</span></label>' +
+        '<label class="check"><input type="checkbox" id="txOk"><span>I confirm this is my only country of tax residence, or I will tell ZenyTrade if that changes.</span></label>' +
       '</div>' +
       '<div class="modal-ft"><button class="btn btn-primary btn-block" id="txGo" disabled>Submit declaration</button></div>';
     M.open('Tax residency', html, function (root) {

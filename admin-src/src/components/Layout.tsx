@@ -68,7 +68,7 @@ export function Wordmark({ dark }: { dark?: boolean }) {
   return (
     <span className="flex items-baseline gap-3">
       <span className="font-brand text-[1.0625rem] font-bold tracking-[-0.02em]">
-        obis<span className="border-b-2 border-[#00BF63] pb-px">flow</span>
+        zeny<span className="border-b-2 border-[#2563EB] pb-px">trade</span>
       </span>
       <span className={cn('type-label', dark ? 'text-paper/50' : 'text-muted')}>Admin</span>
     </span>

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   obisflow, shared shell
+   ZenyTrade, shared shell
      shell="app"    → icon rail (desktop) + drawer & 6-tab bar (mobile),
                       edge-to-edge, no footer
      shell="public" → marketing header + footer
@@ -29,7 +29,7 @@
   /* the mark is a wordmark, so it is type, not an image */
   function logo(cls) {
     return '<a class="logo ' + (cls || '') + '" href="' + href('/trade') +
-           '" aria-label="obisflow"><span class="logo-word">obis<span class="flow">flow</span></span></a>';
+           '" aria-label="ZenyTrade"><span class="logo-word">zeny<span class="flow">trade</span></span></a>';
   }
 
   /* ============================================================= sound === */
@@ -110,7 +110,7 @@
     { id: 'real', label: 'Real account', short: 'Real', amount: 'KSh 0.00',      num: 0,       icon: 'wallet' }
   ];
   /* Real is where everyone starts; switching to Demo is remembered */
-  var ACCOUNT_KEY = 'obisflow-account';
+  var ACCOUNT_KEY = 'zenytrade-account';
   var activeAccount = 'real';
   try { if (localStorage.getItem(ACCOUNT_KEY) === 'demo') activeAccount = 'demo'; } catch (e) {}
   /* the account card belongs where money is at stake */
@@ -269,8 +269,8 @@
     }).join('');
 
     return '<nav class="rail" aria-label="Sections">' +
-      '<a class="rail-logo" href="' + href('/trade') + '" aria-label="obisflow">' +
-        '<span class="logo-word"><span class="flow">of</span></span></a>' +
+      '<a class="rail-logo" href="' + href('/trade') + '" aria-label="ZenyTrade">' +
+        '<span class="logo-word"><span class="flow">zt</span></span></a>' +
       '<div class="rail-items">' + items + '</div>' +
       '<div class="rail-foot">' +
         '<button class="rail-item" data-drawer-open title="More">' + ic('menu', 'i-lg') + '<span>More</span></button>' +
@@ -456,7 +456,7 @@
         'Binary options carry a high risk of losing money rapidly. Never trade with funds you ' +
         'cannot afford to lose.</span></p>' +
       '<div class="ftr-bottom">' +
-        '<span>&copy; ' + new Date().getFullYear() + ' obisflow Markets Ltd. · Nairobi</span>' +
+        '<span>&copy; ' + new Date().getFullYear() + ' ZenyTrade Markets Ltd. · Nairobi</span>' +
         '<a href="mailto:support@obisflow.com">support@obisflow.com</a>' +
       '</div></div></footer>';
   }
