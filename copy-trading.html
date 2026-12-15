@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Copy trading · obisflow</title>
+<meta name="description" content="Follow a trader and copy their contracts automatically.">
+<meta name="theme-color" content="#0A0F1C">
+<link rel="icon" href="/assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
+<link rel="preload" as="script" href="/assets/js/app.js">
+<link rel="preload" as="script" href="/assets/js/data.js">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/styles.css">
+<script>(function(){try{var t=localStorage.getItem("orbisflow-theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+</head>
+<body data-page="copy-trading" data-title="Copy trading" data-tabbar="hide" data-shell="app">
+
+<div id="site-header"></div>
+
+<main class="wrap page-body">
+  <div class="toolbar" style="padding-top:0">
+    <div class="fdrop" id="sortDrop" data-fdrop>
+      <button class="fdrop-btn" aria-haspopup="listbox" aria-expanded="false"><span class="fdrop-lbl">Sort by</span><span class="fdrop-val">Return</span><i data-lucide="chevron-down" class="i-sm chev"></i></button>
+      <div class="fdrop-menu" hidden role="listbox">
+        <button class="fdrop-opt" role="option" data-v="ret" aria-selected="true"><span class="fdrop-tx">Return</span></button>
+        <button class="fdrop-opt" role="option" data-v="win" aria-selected="false"><span class="fdrop-tx">Win rate</span></button>
+        <button class="fdrop-opt" role="option" data-v="min" aria-selected="false"><span class="fdrop-tx">Minimum</span></button>
+      </div>
+    </div>
+    <span class="grow"></span>
+    <div class="fdrop" id="rangeDrop" data-fdrop>
+      <button class="fdrop-btn" aria-haspopup="listbox" aria-expanded="false"><span class="fdrop-lbl">Last</span><span class="fdrop-val">30 days</span><i data-lucide="chevron-down" class="i-sm chev"></i></button>
+      <div class="fdrop-menu" hidden role="listbox" style="left:auto;right:0">
+        <button class="fdrop-opt" role="option" data-v="1h" aria-selected="false"><span class="fdrop-tx">Hour</span></button>
+        <button class="fdrop-opt" role="option" data-v="12h" aria-selected="false"><span class="fdrop-tx">12 hours</span></button>
+        <button class="fdrop-opt" role="option" data-v="24h" aria-selected="false"><span class="fdrop-tx">24 hours</span></button>
+        <button class="fdrop-opt" role="option" data-v="7d" aria-selected="false"><span class="fdrop-tx">Week</span></button>
+        <button class="fdrop-opt" role="option" data-v="30d" aria-selected="true"><span class="fdrop-tx">30 days</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-flat" id="providers"></div>
+
+  <p class="hint" style="margin-top:18px;max-width:60ch">
+    You keep control of your funds, allocation stays in your account and you can stop
+    copying at any time. Open contracts run to expiry.
+  </p>
+</main>
+
+<script src="/assets/js/icons.js"></script>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/chart.js"></script>
+<script src="/assets/js/data.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/qr.js"></script>
+<script src="/assets/js/modals.js"></script>
+<script>
+(function () {
+  var A = OrbisAPI, M = A.money;
+
+  var host = document.getElementById('providers');
+  var SCALE = { '1h': 0.015, '12h': 0.09, '24h': 0.16, '7d': 0.42, '30d': 1 };
+  var sortBy = 'ret', range = '30d', data = null;
+
+  function draw() {
+    if (!data) return;
+    var list = data.slice().sort(function (a, b) { return sortBy === 'min' ? a.min - b.min : b[sortBy] - a[sortBy]; });
+    host.innerHTML = list.map(function (p) {
+      var ret = p.ret * SCALE[range];
+      ret = ret >= 10 ? ret.toFixed(1) : ret.toFixed(2);
+      return '<div class="prov"><span class="avatar">' + p.initials + '</span>' +
+        '<span class="prov-id"><b>' + p.name + '</b><span>' + p.style + ' · ' + p.copiers.toLocaleString('en-US') + ' copiers</span></span>' +
+        '<span class="prov-stats"><span><small>Return</small><b class="mono up">+' + ret + '%</b></span>' +
+        '<span><small>Win rate</small><b class="mono brandtxt">' + p.win + '%</b></span>' +
+        '<span><small>Max drawdown</small><b class="mono down">' + p.dd + '%</b></span>' +
+        '<span><small>Minimum</small><b class="mono">' + M(p.min) + '</b></span></span>' +
+        '<button class="btn btn-dark btn-sm prov-cta" data-modal="copy" data-provider="' + p.id + '">Copy</button></div>';
+    }).join('');
+    window.orbisIcons();
+  }
+
+  document.addEventListener('fdrop:change', function (e) {
+    if (e.target.id === 'rangeDrop') range = e.detail.value; else sortBy = e.detail.value;
+    draw();
+  });
+
+  A.load({
+    el: host, path: '/copy/providers',
+    empty: { icon: 'users-round', title: 'No traders to copy yet',
+      text: 'Verified traders who open their results to copying will be listed here, with their return, win rate and drawdown.' },
+    render: function (d) { data = d; window.orbisProviders = d; return ''; },
+    after: draw
+  });
+})();
+</script>
+</body>
+</html>

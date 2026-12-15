@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trade · obisflow</title>
+<meta name="description" content="The obisflow trade terminal.">
+<meta name="theme-color" content="#0A0F1C">
+<link rel="icon" href="/assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
+<link rel="preload" as="script" href="/assets/js/app.js">
+<link rel="preload" as="script" href="/assets/js/data.js">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/styles.css">
+<script>(function(){try{var t=localStorage.getItem("orbisflow-theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+</head>
+<body data-page="trade" data-shell="app" data-guest>
+
+<div id="site-header"></div>
+
+<main class="wrap" style="padding-top:12px;padding-bottom:28px">
+  <div class="terminal">
+
+    <!-- ===================================================== chart ----- -->
+    <section class="chart-panel">
+      <div class="chart-top">
+        <div class="mkt-picker" id="picker">
+          <button class="mkt-trigger" id="pickBtn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="pickMark"></span>
+            <span class="nm"><b id="pickSym">EUR/USD</b><span id="pickCat">Forex</span></span>
+            <i data-lucide="chevron-down" class="i-sm"></i>
+          </button>
+          <div class="mkt-menu" id="pickMenu" hidden role="listbox" aria-label="Markets"></div>
+        </div>
+        <div class="sym-price">
+          <b class="mono" id="price">1.08650</b>
+          <span id="chg" class="up">+0.18%</span>
+        </div>
+      </div>
+
+      <div class="tf" role="group" aria-label="Duration">
+        <button>1t</button><button>15s</button><button class="active">1m</button>
+        <button>5m</button><button>15m</button><button>1h</button><button>1d</button>
+        <span class="tf-sep"></span>
+        <button class="tf-tool" id="typeBtn" aria-label="Chart type"><i data-lucide="chart-candlestick" class="i"></i></button>
+        <button class="tf-tool" data-modal="indicators" aria-label="Indicators"><i data-lucide="sliders-horizontal" class="i"></i></button>
+        <button class="tf-tool" id="fullBtn" aria-label="Fullscreen chart"><i data-lucide="maximize-2" class="i"></i></button>
+      </div>
+
+      <div class="chart-stage">
+        <img class="chart-skyline sky-on-light" src="/assets/img/skyline-ink.svg" alt="" aria-hidden="true">
+        <img class="chart-skyline sky-on-dark" src="/assets/img/skyline.svg" alt="" aria-hidden="true">
+        <canvas id="mainChart"></canvas>
+        <div class="chart-zoom">
+          <button id="zoomIn" aria-label="Zoom in"><i data-lucide="plus" class="i-sm"></i></button>
+          <button id="zoomOut" aria-label="Zoom out"><i data-lucide="minus" class="i-sm"></i></button>
+        </div>
+      </div>
+
+      <div class="chart-foot">
+        <span title="obisflow generates these prices itself; they are not quotes from the real market"><i class="dotlive"></i>obisflow prices</span>
+        <span>Spread <b class="mono" style="color:var(--ink)">0.8</b></span>
+        <span>Payout <b class="mono brandtxt" id="footPayout">88%</b></span>
+        <span style="margin-left:auto" id="clock" class="mono"></span>
+      </div>
+    </section>
+
+    <!-- ==================================================== ticket ----- -->
+    <aside class="stack">
+      <div class="ticket" data-panels>
+        <div class="ticket-seg">
+          <button class="active" data-panel="manual">Manual</button>
+          <button data-panel="auto">Auto</button>
+        </div>
+
+        <div class="ticket-body" data-panel-id="manual">
+          <div class="field" style="margin-bottom:14px">
+            <label class="label" for="stake">Stake</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="-1" aria-label="Decrease stake">
+                <i data-lucide="minus" class="i-sm"></i>
+              </button>
+              <span class="stepper-val">
+                <span class="cur">$</span>
+                <input id="stake" type="number" value="25" min="1" step="1" aria-label="Stake">
+              </span>
+              <button type="button" class="step-btn" data-step="1" aria-label="Increase stake">
+                <i data-lucide="plus" class="i-sm"></i>
+              </button>
+            </div>
+            <div class="stake-row">
+              <button class="chip" data-stake="10">10</button>
+              <button class="chip active" data-stake="25">25</button>
+              <button class="chip" data-stake="50">50</button>
+              <button class="chip" data-stake="100">100</button>
+            </div>
+            <div class="fund-note" id="fundNote" hidden>
+              <i data-lucide="wallet" class="i-sm"></i>
+              <span id="fundTx"></span>
+              <button type="button" class="linkish" data-modal="deposit" id="fundDeposit">Deposit</button>
+              <button type="button" class="linkish" id="fundReset" hidden>Reset demo</button>
+            </div>
+          </div>
+
+          <!-- on phones this row is fixed just above the tab bar -->
+          <div class="trade-btns">
+            <button class="btn-up" data-dir="Rise">
+              <span class="tb-main"><i data-lucide="arrow-up" class="i-sm"></i>Buy</span>
+              <span class="tb-sub" id="upSub">88% · $47.00</span>
+            </button>
+            <button class="btn-down" data-dir="Fall">
+              <span class="tb-main"><i data-lucide="arrow-down" class="i-sm"></i>Sell</span>
+              <span class="tb-sub" id="downSub">88% · $47.00</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ticket-body" data-panel-id="auto" hidden>
+          <div class="field" style="margin-bottom:12px">
+            <label class="label" for="aStake">Stake per trade</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-astep="-1" aria-label="Decrease"><i data-lucide="minus" class="i-sm"></i></button>
+              <span class="stepper-val"><span class="cur">$</span>
+                <input id="aStake" type="number" value="10" min="1" step="1" aria-label="Stake per trade"></span>
+              <button type="button" class="step-btn" data-astep="1" aria-label="Increase"><i data-lucide="plus" class="i-sm"></i></button>
+            </div>
+          </div>
+
+          <div class="auto-row">
+            <span class="lr-tx"><b>Target profit</b><span>Stop when reached</span></span>
+            <span class="auto-amt input-wrap">
+              <span class="input-prefix">$</span>
+              <input class="input" id="aTarget" type="number" value="50" min="1">
+            </span>
+          </div>
+
+          <div class="auto-row">
+            <span class="lr-tx"><b>Stop loss</b><span>Stop when reached</span></span>
+            <span class="auto-amt input-wrap">
+              <span class="input-prefix">$</span>
+              <input class="input" id="aLoss" type="number" value="30" min="1">
+            </span>
+          </div>
+
+          <div class="auto-row">
+            <span class="lr-tx"><b>Martingale</b><span>Double the stake after a loss</span></span>
+            <button class="switch" id="aMartingale" role="switch" aria-checked="false" aria-label="Martingale"></button>
+          </div>
+
+          <div class="payout" style="margin:14px 0">
+            <div><span>Session</span><b class="mono" id="aSession">Not running</b></div>
+            <div style="text-align:right"><span>Net</span><b class="mono" id="aNet">$0.00</b></div>
+          </div>
+
+          <p class="hint center" style="margin-bottom:12px">
+            Runs Buy/Sell on the selected market until a limit is hit.
+          </p>
+
+          <!-- on phones this rides above the tab bar, like the Buy/Sell pair -->
+          <div class="auto-btns">
+            <button class="btn btn-primary btn-block btn-lg" id="aRun">
+              <i data-lucide="play" class="i-sm"></i>Start auto trading
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- desktop-only extra -->
+      <a class="card card-flat link-row trade-extra" href="/positions">
+        <span class="lr-ic"><i data-lucide="receipt-text" class="i"></i></span>
+        <span class="lr-tx">
+          <b>Open positions</b>
+          <span id="openTx">No open contracts</span>
+        </span>
+        <i data-lucide="chevron-right" class="i-sm dim"></i>
+      </a>
+    </aside>
+  </div>
+</main>
+
+<script src="/assets/js/icons.js"></script>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/chart.js"></script>
+<script src="/assets/js/data.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/trading.js"></script>
+<script src="/assets/js/qr.js"></script>
+<script src="/assets/js/modals.js"></script>
+<script>
+(function () {
+  var M = OrbisData.markets;
+  var $ = function (s) { return document.querySelector(s); };
+
+  var params = new URLSearchParams(location.search);
+  var q = params.get('symbol');
+  var idx = Math.max(0, M.findIndex(function (m) { return m.sym === q; }));
+  var current = M[idx];
+
+  var chart = OrbisChart.create($('#mainChart'), {
+    start: current.base, vol: current.vol, seed: 11, onPrice: onPrice,
+    onZoom: function (view, atMin, atMax) {
+      $('#zoomIn').disabled = atMin;
+      $('#zoomOut').disabled = atMax;
+    }
+  });
+
+  $('#zoomIn').addEventListener('click', function () { chart.zoom(1); });
+  $('#zoomOut').addEventListener('click', function () { chart.zoom(-1); });
+
+  /* ------------------------------------------------------ chart tools -- */
+  var SMA_VARS = { 20: '--viz-2', 50: '--ink-3' };
+  var smaOn = [];
+
+  function applySmas() {
+    var css = getComputedStyle(document.documentElement);
+    chart.setSmas(smaOn.map(function (n) {
+      return { period: n, color: css.getPropertyValue(SMA_VARS[n]).trim() };
+    }));
+  }
+  function toolIcon(id, name) {
+    $(id).innerHTML = '<i data-lucide="' + name + '" class="i"></i>';
+    if (window.orbisIcons) window.orbisIcons();
+  }
+
+  /* the indicators modal reads and drives the chart through these */
+  window.orbisChartState = function () { return { type: chart.type, smas: smaOn }; };
+  window.orbisChartType = function (t) {
+    chart.setType(t);
+    /* the wash under the line dims the skyline, so the panel lifts it back */
+    document.querySelector('.chart-panel').classList.toggle('chart-as-line', t === 'line');
+    chart.draw();
+    toolIcon('#typeBtn', t === 'line' ? 'chart-line' : 'chart-candlestick');
+  };
+  window.orbisChartSma = function (period, on) {
+    smaOn = smaOn.filter(function (n) { return n !== period; });
+    if (on) smaOn.push(period);
+    applySmas();
+  };
+
+  $('#typeBtn').addEventListener('click', function () {
+    window.orbisChartType(chart.type === 'candle' ? 'line' : 'candle');
+  });
+
+  $('#fullBtn').addEventListener('click', function () {
+    var panel = document.querySelector('.chart-panel');
+    var on = panel.classList.toggle('chart-full');
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+    toolIcon('#fullBtn', on ? 'minimize-2' : 'maximize-2');
+    setTimeout(function () { chart.resize(); chart.draw(); }, 60);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    /* a modal takes the escape first, it is the thing on top */
+    var scrim = document.querySelector('.modal-scrim');
+    if (scrim && !scrim.hidden) return;
+    if (document.querySelector('.chart-panel').classList.contains('chart-full')) {
+      $('#fullBtn').click();
+    }
+  });
+
+  /* ------------------------------------------------- custom dropdown -- */
+  var menu = $('#pickMenu'), btn = $('#pickBtn');
+
+  function buildMenu(filter) {
+    filter = (filter || '').toLowerCase();
+    var html = '<div class="mkt-menu-search">' +
+      '<input class="input" id="pickSearch" type="search" placeholder="Search markets" aria-label="Search markets">' +
+      '</div>';
+    var shown = 0;
+    Object.keys(OrbisData.cats).forEach(function (cat) {
+      var rows = M.map(function (m, i) { return { m: m, i: i }; })
+        .filter(function (x) {
+          return x.m.cat === cat &&
+            (!filter || (x.m.sym + ' ' + x.m.name).toLowerCase().indexOf(filter) > -1);
+        });
+      if (!rows.length) return;
+      shown += rows.length;
+      html += '<h5>' + OrbisData.cats[cat] + '</h5>';
+      html += rows.map(function (x) {
+        var up = x.m.chg >= 0;
+        return '<button class="mkt-opt" role="option" data-i="' + x.i + '" aria-selected="' +
+          (x.i === idx) + '">' + OrbisData.assetHTML(x.m) +
+          '<span class="nm"><b>' + x.m.sym + '</b><span>' + x.m.name + '</span></span>' +
+          '<span class="px"><b class="mono">' + x.m.price + '</b>' +
+          '<span class="' + (up ? 'up' : 'down') + '">' + (up ? '+' : '') + x.m.chg.toFixed(2) + '%</span></span>' +
+          '</button>';
+      }).join('');
+    });
+    if (!shown) html += '<div class="empty"><b>Nothing matches</b></div>';
+    menu.innerHTML = html;
+    window.orbisIcons();
+  }
+
+  function openMenu(open) {
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      buildMenu('');
+      var s = $('#pickSearch');
+      if (s) s.focus();
+    }
+  }
+
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    openMenu(menu.hidden);
+  });
+
+  menu.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var opt = e.target.closest('.mkt-opt');
+    if (!opt) return;
+    idx = Number(opt.dataset.i);
+    applyMarket(idx);
+    openMenu(false);
+  });
+
+  menu.addEventListener('input', function (e) {
+    if (e.target.id === 'pickSearch') {
+      var v = e.target.value;
+      buildMenu(v);
+      var s = $('#pickSearch');
+      if (s) { s.value = v; s.focus(); }
+    }
+  });
+
+  document.addEventListener('click', function () { if (!menu.hidden) openMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') openMenu(false); });
+
+  /* ------------------------------------------------------------ chart -- */
+  function onPrice(p) {
+    $('#price').textContent = p.toLocaleString('en-US', {
+      minimumFractionDigits: current.dp, maximumFractionDigits: current.dp
+    });
+    var base = (feed && feed.base) || current.base;
+    var pct = ((p - base) / base) * 100;
+    var el = $('#chg');
+    el.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
+    el.className = pct >= 0 ? 'up' : 'down';
+  }
+
+  function applyMarket(i) {
+    current = M[i];
+    $('#pickMark').innerHTML = OrbisData.assetHTML(current);
+    $('#pickSym').textContent = current.sym;
+    $('#pickCat').textContent = OrbisData.cats[current.cat] + ' · ' + current.name;
+    $('#footPayout').textContent = current.payout + '%';
+    chart.reseed({ start: current.base, vol: current.vol });
+    loadFeed(current.sym);
+    calc();
+    window.orbisIcons();
+  }
+
+  /* ------------------------------------------------------- live prices -- */
+  /* The chart draws obisflow's generated prices, the same ones contracts
+     settle on: fifteen minutes of history, then every tick (two a second)
+     over a live stream. If the stream cannot be kept open, it asks for the
+     latest price every second instead. Offline, the practice chart runs. */
+  var feed = { sym: null, base: 0, fresh: false, on: false, last: 0, es: null };
+  var API = window.OrbisAPI && OrbisAPI.connected ? OrbisAPI : null;
+  window.orbisLiveMarket = function () { return feed.fresh; };
+
+  function setFresh(on) {
+    if (feed.fresh === on) return;
+    feed.fresh = on;
+    calc();
+  }
+
+  function tick(sym, t, p) {
+    if (feed.sym !== sym || !feed.on || t <= feed.last) return;
+    feed.last = t;
+    chart.push(t, p);
+    setFresh(true);
+  }
+
+  function openStream(sym) {
+    if (feed.es) { feed.es.close(); feed.es = null; }
+    if (!window.EventSource) return;
+    var es = new EventSource(API.base + '/prices/stream?symbol=' + encodeURIComponent(sym));
+    es.onmessage = function (e) {
+      try { var q = JSON.parse(e.data); tick(sym, q.t, Number(q.p)); } catch (x) {}
+    };
+    feed.es = es;
+  }
+
+  function loadFeed(sym) {
+    feed.sym = sym; feed.base = 0; feed.on = false; feed.last = 0;
+    setFresh(false);
+    if (!API) return;
+    API.get('/prices/history?symbol=' + encodeURIComponent(sym) + '&seconds=' + Math.min(3600, Math.max(900, chart.fitView() * 5 + 60))).then(function (pts) {
+      if (feed.sym !== sym || !pts || pts.length < 2) return;
+      feed.base = Number(pts[0][1]);
+      feed.on = true;
+      feed.last = pts[pts.length - 1][0];
+      chart.live(pts.map(function (x) { return [x[0], Number(x[1])]; }), 5);
+      setFresh(true);
+      openStream(sym);
+    }).catch(function () {});
+  }
+
+  if (API) {
+    /* the stream is the fast path; this keeps the chart moving if it drops,
+       and says the market is paused when no price has come for a while */
+    setInterval(function () {
+      if (document.hidden || !feed.sym) return;
+      var sym = feed.sym;
+      if (!feed.on) return loadFeed(sym);
+      if (feed.es && feed.es.readyState === 1 && Date.now() / 1000 - feed.last < 3) return;
+      API.get('/prices').then(function (all) {
+        var q = all && all[sym];
+        if (!q || !q.live) return setFresh(false);
+        tick(sym, q.t, Number(q.p));
+      }).catch(function () { setFresh(false); });
+    }, 1000);
+  }
+
+  applyMarket(idx);
+
+  /* ----------------------------------------------------------- ticket -- */
+  function duration() {
+    var b = document.querySelector('.tf button.active');
+    return b ? b.textContent.trim() : '1m';
+  }
+
+  /* ------------------------------------------ you cannot stake money you do not have -- */
+  function acct() { return window.orbisActiveAccount ? window.orbisActiveAccount() : 'demo'; }
+  function funds() { return window.orbisBalance ? window.orbisBalance() : Infinity; }
+  function shortBy(stake) { return stake > funds(); }
+  var T = window.OrbisTrading;
+  /* real money needs a live server price for the market on screen */
+  function blocked() { return !!(T && !T.canTrade()); }
+  function shortMsg() {
+    if (blocked()) return current.sym + ' is closed for real money right now. Pick another market, or switch to Demo.';
+    var bal = funds();
+    if (acct() === 'demo') {
+      return bal <= 0 ? 'Your demo balance is ' + OrbisData.money(0) + '. Reset it to keep practising.'
+        : 'Stake is more than your demo balance of ' + OrbisData.money(bal) + '.';
+    }
+    return bal <= 0
+      ? 'Your real balance is ' + OrbisData.money(0) + '. Deposit to trade.'
+      : 'Stake is more than your balance of ' + OrbisData.money(bal) + '.';
+  }
+
+  /* a visitor has no balance yet: the buttons stay live and lead to sign-up */
+  var guest = !!(window.orbisGuest && window.orbisGuest());
+
+  function calc() {
+    var stake = Number($('#stake').value) || 0;
+    var payout = stake + stake * (current.payout / 100);
+    var sub = current.payout + '% · ' + OrbisData.money(payout);
+    var short = !guest && (shortBy(stake) || blocked());
+    var note = $('#fundNote');
+    note.hidden = !short;
+    if (short) $('#fundTx').textContent = shortMsg();
+    /* demo money is topped up, not deposited */
+    $('#fundReset').hidden = !(short && acct() === 'demo');
+    $('#fundDeposit').hidden = !(short && acct() === 'real' && !blocked());
+    /* a running contract keeps its sell-back button; only idle ones lock */
+    var running = document.querySelector('[data-dir].busy');
+    document.querySelectorAll('[data-dir]').forEach(function (b) {
+      if (running) return;
+      b.disabled = short;
+    });
+    var why = blocked() ? 'Market closed' : 'Not enough balance';
+    $('#upSub').textContent = short ? why : sub;
+    $('#downSub').textContent = short ? why : sub;
+    if (window.orbisAutoFunds) window.orbisAutoFunds();
+  }
+  document.addEventListener('orbis:account', function () { calc(); });
+  $('#stake').addEventListener('input', calc);
+
+  /* bigger jumps once the stake is past pocket change */
+  document.querySelectorAll('[data-step]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var el = $('#stake');
+      var v = Number(el.value) || 0;
+      var step = v >= 20 ? 5 : 1;
+      el.value = Math.max(1, v + step * Number(b.dataset.step));
+      calc();
+    });
+  });
+  document.querySelectorAll('[data-stake]').forEach(function (b) {
+    b.addEventListener('click', function () { $('#stake').value = b.dataset.stake; calc(); });
+  });
+  calc();
+
+  /* the open-positions line: how many contracts are live and what is on them */
+  var open = { n: 0, risk: 0 };
+  function paintOpen() {
+    var el = $('#openTx');
+    if (!el) return;
+    el.textContent = open.n ? open.n + ' contract' + (open.n === 1 ? '' : 's') + ' · ' +
+      OrbisData.money(open.risk) + ' at risk' : 'No open contracts';
+  }
+  function opened(stake) { open.n++; open.risk += stake; paintOpen(); }
+  function closed(stake) { open.n = Math.max(0, open.n - 1); open.risk = Math.max(0, open.risk - stake); paintOpen(); }
+  if (window.OrbisAPI && OrbisAPI.connected && OrbisAPI.signedIn()) {
+    OrbisAPI.get('/trades/open').then(function (list) {
+      (list || []).forEach(function (t) { opened(t.stake); });
+    }).catch(function () {});
+  }
+  document.addEventListener('orbis:trade-end', function (e) { closed(e.detail.contract.stake); });
+
+  $('#fundReset').addEventListener('click', function () {
+    var done = window.orbisBusy ? window.orbisBusy(this, 'Resetting your demo balance') : function () {};
+    T.resetDemo().then(function (r) {
+      done();
+      window.orbisToast('Demo balance reset to ' + OrbisData.money(r.balance), 'check-circle-2');
+      calc();
+    }).catch(function (err) { done(); window.orbisToast(err.message, 'triangle-alert'); });
+  });
+
+  /* the ticket starts from the saved preferences: default stake and duration,
+     and an extra confirmation before each trade if that is switched on */
+  var prefs = {};
+  if (window.OrbisAPI && OrbisAPI.connected && OrbisAPI.signedIn()) {
+    OrbisAPI.get('/preferences').then(function (p) {
+      if (!p) return;
+      prefs = p;
+      if (!params.get('stake')) {
+        $('#stake').value = p.defaultStake;
+        document.querySelectorAll('[data-stake]').forEach(function (c) {
+          c.classList.toggle('active', Number(c.dataset.stake) === p.defaultStake);
+        });
+      }
+      if (!params.get('tf')) {
+        document.querySelectorAll('.tf button').forEach(function (b) {
+          if (b.textContent.trim() === p.defaultDuration) {
+            document.querySelectorAll('.tf button').forEach(function (x) { x.classList.remove('active'); });
+            b.classList.add('active');
+          }
+        });
+      }
+      calc();
+    }).catch(function () {});
+  }
+
+  function confirmFirst(dir, stake, go) {
+    if (!prefs.confirmTrades) return go();
+    window.orbisModal.open('Place this trade?',
+      '<div class="modal-bd">' +
+        '<div class="kv"><span>Market</span><b>' + current.sym + '</b></div>' +
+        '<div class="kv"><span>Direction</span><b>' + (dir === 'Rise' ? 'Buy' : 'Sell') + '</b></div>' +
+        '<div class="kv"><span>Stake</span><b class="mono">' + OrbisData.money(stake) + '</b></div>' +
+        '<div class="kv"><span>Pays if right</span><b class="mono">' +
+          OrbisData.money(stake + stake * current.payout / 100) + '</b></div>' +
+      '</div>' +
+      '<div class="modal-ft" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<button class="btn btn-ghost" data-close>Cancel</button>' +
+        '<button class="btn btn-primary" id="cfGo">Place trade</button>' +
+      '</div>',
+      function (root) {
+        root.querySelector('#cfGo').addEventListener('click', function () { window.orbisModal.close(); go(); });
+      });
+  }
+
+  var placing = false;
+  document.querySelectorAll('[data-dir]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      /* while a contract runs this button sells it back instead */
+      if (b.classList.contains('busy')) {
+        if (window.orbisTradeStop) window.orbisTradeStop();
+        return;
+      }
+      if (placing) return;
+      var stake = Number($('#stake').value) || 0;
+      if (shortBy(stake) || blocked()) { calc(); window.orbisToast(shortMsg(), 'wallet'); return; }
+      confirmFirst(b.dataset.dir, stake, function () { place(b, stake); });
+    });
+  });
+
+  function place(b, stake) {
+
+      var c = { sym: current.sym, dir: b.dataset.dir, stake: stake, payout: current.payout,
+                duration: duration(), seconds: 6, entry: $('#price').textContent };
+      placing = true;
+      document.querySelectorAll('[data-dir]').forEach(function (x) { x.disabled = true; });
+      var done = window.orbisBusy ? window.orbisBusy(b, 'Placing your trade') : function () {};
+      T.place(c).then(function (t) {
+        done();
+        c.trade = t;
+        /* the server's entry price and payout are the ones that count */
+        if (t.entry) c.entry = t.entry;
+        if (t.payout) c.payout = t.payout;
+        opened(stake);
+        window.orbisModal.trade(c);
+      }).catch(function (err) {
+        done();
+        window.orbisToast(err.message, 'triangle-alert');
+        document.querySelectorAll('[data-dir]').forEach(function (x) { x.disabled = false; });
+        calc();
+      }).then(function () { placing = false; });
+  }
+
+  /* ------------------------------------------- signal handed over by /ai -- */
+  (function applySignal() {
+    var tf = params.get('tf');
+    var stake = params.get('stake');
+    var dir = params.get('dir');
+    if (!tf && !stake && !dir) return;
+
+    if (tf) {
+      document.querySelectorAll('.tf button').forEach(function (b) {
+        if (b.textContent.trim() === tf) {
+          document.querySelectorAll('.tf button').forEach(function (x) { x.classList.remove('active'); });
+          b.classList.add('active');
+        }
+      });
+    }
+    if (stake) {
+      $('#stake').value = stake;
+      document.querySelectorAll('[data-stake]').forEach(function (c) {
+        c.classList.toggle('active', c.dataset.stake === stake);
+      });
+    }
+    calc();
+
+    if (dir) {
+      var btn = document.querySelector('[data-dir="' + dir + '"]');
+      if (btn) btn.classList.add('suggested');
+      window.orbisToast('From the scan · ' + current.sym + ' has been moving ' + (dir === 'Rise' ? 'up' : 'down'), 'radar');
+    }
+  })();
+
+  /* --------------------------------------- a contract you can interrupt -- */
+  var busyBtn;
+  document.addEventListener('orbis:trade-start', function (e) {
+    busyBtn = document.querySelector('[data-dir="' + e.detail.contract.dir + '"]');
+    var other = document.querySelector('[data-dir="' + (e.detail.contract.dir === 'Rise' ? 'Fall' : 'Rise') + '"]');
+    if (other) other.disabled = true;
+    if (busyBtn) {
+      busyBtn.classList.add('busy');
+      busyBtn.querySelector('.tb-main').innerHTML =
+        '<i data-lucide="square" class="i-sm"></i>Sell back';
+      busyBtn.querySelector('.tb-sub').textContent = 'Running · ' + e.detail.total + 's';
+      window.orbisIcons();
+    }
+  });
+
+  document.addEventListener('orbis:trade-tick', function (e) {
+    if (busyBtn) busyBtn.querySelector('.tb-sub').textContent = 'Running · ' + e.detail.left + 's';
+  });
+
+  document.addEventListener('orbis:trade-end', function () {
+    document.querySelectorAll('[data-dir]').forEach(function (b) { b.disabled = false; });
+    if (busyBtn) {
+      var isUp = busyBtn.dataset.dir === 'Rise';
+      busyBtn.classList.remove('busy');
+      busyBtn.querySelector('.tb-main').innerHTML =
+        '<i data-lucide="arrow-' + (isUp ? 'up' : 'down') + '" class="i-sm"></i>' + (isUp ? 'Buy' : 'Sell');
+      window.orbisIcons();
+    }
+    busyBtn = null;
+    calc();
+  });
+
+  /* ------------------------------------------------------ auto trading --- */
+  (function auto() {
+    var stake = $('#aStake'), target = $('#aTarget'), loss = $('#aLoss');
+    var run = $('#aRun'), session = $('#aSession'), net = $('#aNet');
+    var running = false, pnl = 0, trades = 0;
+    var wins = 0, staked = 0, best = 0, worst = 0, started = 0, market = '', startStake = 0;
+
+    document.querySelectorAll('[data-astep]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = Number(stake.value) || 0;
+        stake.value = Math.max(1, v + (v >= 20 ? 5 : 1) * Number(b.dataset.astep));
+        autoFunds();
+      });
+    });
+    stake.addEventListener('input', autoFunds);
+
+    function autoFunds() {
+      if (running) return;
+      var short = !guest && (shortBy(Number(stake.value) || 0) || blocked());
+      run.disabled = short;
+      run.innerHTML = short
+        ? '<i data-lucide="wallet" class="i-sm"></i>' + (blocked() ? 'Market closed for real money'
+            : funds() <= 0 ? (acct() === 'demo' ? 'Reset demo to auto trade' : 'Deposit to auto trade')
+            : 'Stake is more than your balance')
+        : '<i data-lucide="play" class="i-sm"></i>Start auto trading';
+      window.orbisIcons();
+    }
+    window.orbisAutoFunds = autoFunds;
+    autoFunds();
+
+    function paint() {
+      net.textContent = (pnl >= 0 ? '+' : '') + OrbisData.money(pnl);
+      net.className = 'mono ' + (pnl >= 0 ? 'up' : 'down');
+      session.textContent = running ? trades + ' trade' + (trades === 1 ? '' : 's') : 'Not running';
+      if (running && window.orbisAuto) {
+        window.orbisAuto.update(
+          trades + ' trade' + (trades === 1 ? '' : 's') + ' · ' +
+          (pnl >= 0 ? '+' : '') + OrbisData.money(pnl), pnl >= 0);
+      }
+    }
+
+    function stop(why) {
+      if (!running) return;
+      running = false;
+      if (window.orbisAuto) window.orbisAuto.stop();
+      run.innerHTML = '<i data-lucide="play" class="i-sm"></i>Start auto trading';
+      run.classList.remove('btn-dark');
+      run.classList.add('btn-primary');
+      window.orbisIcons();
+      paint();
+      autoFunds();
+      /* a session that placed trades ends on a result, like a manual contract */
+      if (trades && window.orbisModal && window.orbisModal.autoResult) {
+        window.orbisModal.autoResult({
+          why: why, market: market, trades: trades, wins: wins, pnl: pnl, staked: staked,
+          best: best, worst: worst, stake: startStake, secs: Math.round((Date.now() - started) / 1000)
+        });
+      } else {
+        window.orbisToast('Auto trading stopped · ' + why, 'circle-stop');
+      }
+    }
+
+    run.addEventListener('click', function () {
+      if (running) return stop('by you');
+
+      if (shortBy(Number(stake.value) || 0) || blocked()) { autoFunds(); window.orbisToast(shortMsg(), 'wallet'); return; }
+      pnl = 0; trades = 0; wins = 0; staked = 0; best = 0; worst = 0;
+      started = Date.now(); market = current.sym;
+      var size = Number(stake.value) || 1;
+      startStake = size;
+      var martingale = $('#aMartingale').classList.contains('on');
+      run.innerHTML = '<i data-lucide="square" class="i-sm"></i>Stop auto trading';
+      run.classList.remove('btn-primary');
+      run.classList.add('btn-dark');
+      window.orbisIcons();
+      if (window.orbisAuto) window.orbisAuto.start(function () { stop('by you'); });
+      paint();
+
+      /* one real contract at a time: placed, held for its second and a
+         half, settled against the price the chart shows then */
+      running = true;
+      function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      (function next() {
+        if (!running) return;
+        if (size > funds()) return stop('not enough balance for the next stake');
+        var s = size;
+        var dir = Math.random() < 0.5 ? 'Rise' : 'Fall';
+        T.place({ sym: current.sym, dir: dir, stake: s, payout: current.payout, seconds: 1,
+                  entry: $('#price').textContent })
+          .then(function (t) { return wait(1400).then(function () { return T.settle(t); }); })
+          .then(function (res) {
+            pnl = Math.round((pnl + res.profit) * 100) / 100;
+            staked += s;
+            trades++;
+            if (res.won) wins++;
+            best = Math.max(best, res.profit);
+            worst = Math.min(worst, res.profit);
+            size = (martingale && !res.won) ? s * 2 : (Number(stake.value) || 1);
+            paint();
+            if (!running) return;
+            if (pnl >= Number(target.value)) return stop('target profit reached');
+            if (pnl <= -Number(loss.value)) return stop('stop loss reached');
+            next();
+          })
+          .catch(function (err) { stop(err.message || 'an error'); });
+      })();
+    });
+  })();
+
+  setInterval(function () {
+    $('#clock').textContent = new Date().toUTCString().slice(17, 25) + ' UTC';
+  }, 1000);
+})();
+</script>
+</body>
+</html>

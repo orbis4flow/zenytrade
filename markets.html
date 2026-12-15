@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Markets · obisflow</title>
+<meta name="description" content="Forex, crypto, commodities, indices and synthetic markets on obisflow.">
+<meta name="theme-color" content="#0A0F1C">
+<link rel="icon" href="/assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
+<link rel="preload" as="script" href="/assets/js/app.js">
+<link rel="preload" as="script" href="/assets/js/data.js">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/styles.css">
+<script>(function(){try{var t=localStorage.getItem("orbisflow-theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+</head>
+<body data-page="markets" data-shell="app">
+
+<div id="site-header"></div>
+
+<main class="wrap page-body">
+  <div class="toolbar mkt-bar">
+    <div class="input-wrap grow">
+      <input class="input input-lg" id="search" type="search" placeholder="Search markets" aria-label="Search markets">
+      <span class="input-affix" style="pointer-events:none"><i data-lucide="search" class="i-sm"></i></span>
+    </div>
+    <div class="fdrop" data-fdrop>
+      <button class="fdrop-btn fdrop-lg" aria-haspopup="listbox" aria-expanded="false"><span class="fdrop-val"><i data-lucide="layers" class="i-sm"></i>All markets</span><i data-lucide="chevron-down" class="i-sm chev"></i></button>
+      <div class="fdrop-menu" hidden role="listbox" style="left:auto;right:0">
+        <button class="fdrop-opt" role="option" data-v="all" aria-selected="true"><span class="fdrop-tx"><i data-lucide="layers" class="i-sm"></i>All markets</span></button>
+        <button class="fdrop-opt" role="option" data-v="forex" aria-selected="false"><span class="fdrop-tx"><i data-lucide="banknote" class="i-sm"></i>Forex</span></button>
+        <button class="fdrop-opt" role="option" data-v="crypto" aria-selected="false"><span class="fdrop-tx"><i data-lucide="bitcoin" class="i-sm"></i>Crypto</span></button>
+        <button class="fdrop-opt" role="option" data-v="commodities" aria-selected="false"><span class="fdrop-tx"><i data-lucide="fuel" class="i-sm"></i>Commodities</span></button>
+        <button class="fdrop-opt" role="option" data-v="indices" aria-selected="false"><span class="fdrop-tx"><i data-lucide="chart-line" class="i-sm"></i>Indices</span></button>
+        <button class="fdrop-opt" role="option" data-v="synthetics" aria-selected="false"><span class="fdrop-tx"><i data-lucide="waves" class="i-sm"></i>Synthetics</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-flat" id="list"></div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="/assets/js/icons.js"></script>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/chart.js"></script>
+<script src="/assets/js/data.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/qr.js"></script>
+<script src="/assets/js/modals.js"></script>
+<script>
+(function () {
+  var listEl = document.getElementById('list');
+  var cat = 'all', term = '';
+
+  function render() {
+    var rows = OrbisData.markets.filter(function (m) {
+      var okCat = cat === 'all' || m.cat === cat;
+      var okTerm = !term || (m.sym + ' ' + m.name).toLowerCase().indexOf(term) > -1;
+      return okCat && okTerm;
+    });
+
+    listEl.innerHTML = rows.length
+      ? rows.map(OrbisData.rowHTML).join('')
+      : '<div class="empty"><i data-lucide="search-x" class="i-lg"></i>' +
+        '<b>No markets match that</b><p>Try a different name, or clear the filters.</p></div>';
+
+    OrbisData.drawSparklines();
+    window.orbisIcons();
+  }
+
+  document.addEventListener('fdrop:change', function (e) { cat = e.detail.value; render(); });
+  document.getElementById('search').addEventListener('input', function (e) {
+    term = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

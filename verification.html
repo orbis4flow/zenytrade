@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verification · obisflow</title>
+<meta name="description" content="Identity and address checks.">
+<meta name="theme-color" content="#0A0F1C">
+<link rel="icon" href="/assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
+<link rel="preload" as="script" href="/assets/js/app.js">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/styles.css">
+<script>(function(){try{var t=localStorage.getItem("orbisflow-theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+</head>
+<body data-page="verification" data-nav="account" data-title="Verification" data-tabbar="hide" data-shell="app">
+
+<div id="site-header"></div>
+
+<main class="wrap page-body">
+  <div class="stack" style="max-width:720px">
+    <p class="vf-lead">Clear photos or scans, all four corners in view. JPG, PNG or PDF.</p>
+
+    <div class="vf">
+      <div class="vf-item" data-vf="identity">
+        <div class="row-line">
+          <div><b>Identity</b><span>ID, passport or driving licence</span></div>
+          <div class="vf-state"></div>
+        </div>
+        <div class="vf-panel" hidden></div>
+      </div>
+
+      <div class="vf-item" data-vf="address">
+        <div class="row-line">
+          <div><b>Address</b><span>Utility bill or bank statement</span></div>
+          <div class="vf-state"></div>
+        </div>
+        <div class="vf-panel" hidden></div>
+      </div>
+
+      <div class="vf-item" data-vf="assessment">
+        <div class="row-line">
+          <div><b>Financial assessment</b><span>About 2 minutes</span></div>
+          <div class="vf-state"></div>
+        </div>
+      </div>
+
+      <div class="vf-item" data-vf="tax">
+        <div class="row-line">
+          <div><b>Tax residency</b><span>Country and tax number</span></div>
+          <div class="vf-state"></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="vf-fine"><i data-lucide="lock" class="i-sm"></i>Seen only by our verification team. <a href="/privacy">Privacy</a></p>
+  </div>
+</main>
+
+<script src="/assets/js/icons.js"></script>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/qr.js"></script>
+<script src="/assets/js/modals.js"></script>
+<script src="/assets/js/verification.js"></script>
+</body>
+</html>

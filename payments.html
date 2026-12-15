@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Payment methods · obisflow</title>
+<meta name="description" content="Saved deposit and withdrawal methods.">
+<meta name="theme-color" content="#0A0F1C">
+<link rel="icon" href="/assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.simpleicons.org" crossorigin>
+<link rel="preload" as="script" href="/assets/js/app.js">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/styles.css">
+<script>(function(){try{var t=localStorage.getItem("orbisflow-theme")||"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+</head>
+<body data-page="payments" data-nav="account" data-title="Payment methods" data-tabbar="hide" data-shell="app">
+
+<div id="site-header"></div>
+
+<main class="wrap page-body">
+  <div class="stack" style="max-width:720px">
+    <div class="card card-flat" id="pmList"></div>
+  </div>
+</main>
+
+<script src="/assets/js/icons.js"></script>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/qr.js"></script>
+<script src="/assets/js/modals.js"></script>
+<script>
+(function () {
+  var A = OrbisAPI, M = A.money;
+
+  var ICON = { mpesa: 'smartphone', card: 'credit-card', bank: 'building-2', usdt: 'bitcoin' };
+  var ADD = '<button class="btn btn-primary btn-sm" data-modal="add-payment"><i data-lucide="plus" class="i-sm"></i>Add a method</button>';
+  var NOTE = { pending: { mpesa: 'Verified by your first deposit from it', bank: 'Being verified', usdt: 'Being verified' } };
+
+  function load() {
+    A.load({
+      el: '#pmList', path: '/payment-methods',
+      empty: { icon: 'wallet', title: 'No payment methods yet',
+        text: 'Add M-Pesa, a bank account or a USDT wallet in your own name. Withdrawals are only paid to verified methods.', action: ADD },
+      render: function (d) {
+        return d.map(function (m) {
+          var ok = m.status === 'verified';
+          return '<div class="row-line"><div style="display:flex;align-items:center;gap:12px;min-width:0">' +
+            '<span class="method-ic"><i data-lucide="' + (ICON[m.kind] || 'wallet') + '" class="i"></i></span>' +
+            '<div style="min-width:0"><b>' + m.label + '</b><span>' + m.masked + (m.isDefault ? ' · default' : '') +
+              (!ok && NOTE.pending[m.kind] ? ' · ' + NOTE.pending[m.kind] : '') + '</span></div></div>' +
+            '<span style="display:flex;align-items:center;gap:6px;flex:none">' +
+              (ok ? '<span class="tag tag-up">Verified</span>' : '<span class="tag tag-wait">Pending</span>') +
+              '<button class="btn btn-quiet btn-sm" data-remove="' + m.id + '">Remove</button></span></div>';
+        }).join('') + '<div class="center-action">' + ADD + '</div>';
+      }
+    });
+  }
+
+  document.getElementById('pmList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-remove]');
+    if (!b) return;
+    var done = window.orbisBusy ? window.orbisBusy(b, 'Removing it') : function () {};
+    A.del('/payment-methods/' + b.dataset.remove).then(function () {
+      done();
+      window.orbisToast('Payment method removed', 'check');
+      load();
+    }).catch(function (err) { done(); window.orbisToast(err.message, 'triangle-alert'); });
+  });
+  document.addEventListener('orbis:methods', load);
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# nothing to exclude: the admin source (admin-src/) must be uploaded so it can be built
+node_modules/
