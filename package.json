@@ -1,0 +1,12 @@
+{
+  "name": "zenytrade",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ZenyTrade: the site (plain files) and its admin at /admin (admin-src/, built by scripts/build.mjs).",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
