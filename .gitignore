@@ -6,3 +6,7 @@ dist/
 *.tsbuildinfo
 .DS_Store
 Thumbs.db
+
+# personal screenshots dropped into the folder
+WhatsApp Image *
+*.jpeg
