@@ -48,7 +48,7 @@ ADMIN_TOKEN=<32+ characters> ADMIN_URL=http://localhost:5176 uvicorn app.main:ap
 
 1. Import this repository in Vercel. `vercel.json` sets the build, the SPA
    fallback, and `noindex` / no-framing headers.
-2. Set `VITE_API_URL` to the API (`https://backend-xv27.onrender.com`).
+2. Set `VITE_API_URL` to the API (`https://backend-1-u3ll.onrender.com`).
 3. Give it a domain, e.g. `admin.obisflow.com`.
 4. On Render, for the API:
    - run the backend's `sql/009_admin.sql` in Supabase first

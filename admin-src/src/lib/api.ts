@@ -4,7 +4,7 @@
  * closes.
  */
 
-export const API_URL = ((import.meta.env.VITE_API_URL as string | undefined) ?? 'https://backend-xv27.onrender.com').replace(/\/$/, '')
+export const API_URL = ((import.meta.env.VITE_API_URL as string | undefined) ?? 'https://backend-1-u3ll.onrender.com').replace(/\/$/, '')
 
 const TOKEN_KEY = 'obisflow.admin.token'
 
