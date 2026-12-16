@@ -61,13 +61,13 @@
     this.minView = 6;
     this.vol = opts.vol || 0.0018;
     this.data = generate(this.count, opts.start || 1.0865, this.vol, opts.seed || 7);
+    this.barSec = opts.barSec || 5;
+    this._simBarStartedAt = Date.now();
     this.onZoom = opts.onZoom || function () {};
     this.padR = opts.padR === undefined ? 58 : opts.padR;
     this.padB = opts.padB === undefined ? 22 : opts.padB;
     this.padT = 14;
     this.onPrice = opts.onPrice || function () {};
-    this.ticks = 0;
-    this.barTicks = opts.barTicks || 6;
     this.C = themeColors(canvas);
     this.type = opts.type || 'candle';     /* 'candle' or 'line' */
     this.smas = [];                        /* moving-average overlays */
@@ -89,6 +89,20 @@
 
   Chart.prototype.setType = function (t) { this.type = t; this.draw(); };
   Chart.prototype.setSmas = function (list) { this.smas = list || []; this.draw(); };
+  Chart.prototype.setBarSec = function (seconds) {
+    seconds = Number(seconds);
+    if (!isFinite(seconds) || seconds < 1) return;
+    this.barSec = seconds;
+    if (!this.liveMode) {
+      var last = this.data[this.data.length - 1];
+      if (last) {
+        this.data.push({ o: last.c, c: last.c, h: last.c, l: last.c });
+        if (this.data.length > this.count) this.data.shift();
+      }
+      this._simBarStartedAt = Date.now();
+      this.draw();
+    }
+  };
 
   /* dir > 0 zooms in (fewer, wider candles), dir < 0 zooms out */
   Chart.prototype.zoom = function (dir) {
@@ -292,11 +306,13 @@
     last.c = Math.max(0.0001, last.c + (Math.random() - 0.5) * this.vol * 0.9);
     last.h = Math.max(last.h, last.c);
     last.l = Math.min(last.l, last.c);
-    this.ticks++;
-    if (this.ticks % this.barTicks === 0) {
+    var barMs = this.barSec * 1000;
+    var elapsedBars = Math.floor((Date.now() - this._simBarStartedAt) / barMs);
+    for (var i = 0; i < elapsedBars; i++) {
       this.data.push({ o: last.c, c: last.c, h: last.c, l: last.c });
       if (this.data.length > this.count) this.data.shift();
     }
+    if (elapsedBars > 0) this._simBarStartedAt += elapsedBars * barMs;
     this.draw();
     this.onPrice(last.c, last.c >= last.o);
   };
@@ -312,6 +328,7 @@
     this.liveMode = false;
     this.vol = o.vol || this.vol;
     this.data = generate(this.count, o.start, this.vol, o.seed || Math.random() * 999);
+    this._simBarStartedAt = Date.now();
     this.start(this._ms);
     this.draw();
   };

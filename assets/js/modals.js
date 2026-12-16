@@ -18,7 +18,7 @@
 
   /* saved details, would come from the account service */
   /* the live USDT deposit address, TRON network */
-  var USDT_ADDRESS = 'TXqLJrvZc9ouyVPai66WR55dvDVetR83BH';
+  var USDT_ADDRESS = 'TQj1U9ni82vRkCoEkfxDCzfF9nFuedfGgn';
   var CARD_FEE = 0.015;          /* what the card processor takes */
 
   var SAVED = {
@@ -31,7 +31,7 @@
   /* This site decides its own minimums, in shillings; the backend is shared
      with other sites and does not enforce one for it. */
   var WITHDRAW_FEE = 130;        /* flat platform fee, charged on top of the amount (KSh) */
-  var MIN_DEPOSIT = 300;
+  var MIN_DEPOSIT = 500;
   var MIN_WITHDRAW = 500;        /* what arrives, before the fee is added */
 
   /* M-Pesa moves shillings, so every M-Pesa amount is shown in KSh too.
@@ -241,7 +241,7 @@
             '<input class="input" id="mAmt" type="number" value="1000" min="' + MIN_DEPOSIT + '" step="any" inputmode="decimal"></div>' +
           '<p class="hint" id="mMin" style="margin-top:6px">Minimum ' + money(MIN_DEPOSIT) + '</p>' +
           '<div class="stake-row">' +
-            [300, 500, 1000, 2500].map(function (v) {
+            [500, 1000, 2500].map(function (v) {
               return '<button class="chip' + (v === 1000 ? ' active' : '') + '" data-amt="' + v + '">' + v.toLocaleString('en-US') + '</button>';
             }).join('') +
           '</div>' +
@@ -1229,7 +1229,7 @@
         '<div class="input-wrap"><span class="input-prefix input-prefix-ksh">KSh</span>' +
           '<input class="input" id="mAmt" type="number" value="' + value + '" min="' + min + '" step="any" inputmode="decimal"></div>' +
         '<p class="hint" id="mMin" style="margin-top:6px">Minimum ' + money(min) + '</p>' +
-        '<div class="stake-row">' + [min, 500, 1000, 2500].map(function (v) {
+        '<div class="stake-row">' + [min, 1000, 2500].map(function (v) {
           return '<button class="chip" data-amt="' + v + '">' + v.toLocaleString('en-US') + '</button>';
         }).join('') + '</div>' +
       '</div>';

@@ -41,7 +41,7 @@
       </div>
 
       <div class="tf" role="group" aria-label="Duration">
-        <button data-bar="5" class="active">5s</button><button data-bar="15">15s</button><button data-bar="60">1m</button>
+        <button data-bar="5" class="active">5s</button><button data-bar="15">15s</button><button data-bar="30">30s</button><button data-bar="60">1m</button>
         <button data-bar="300">5m</button><button data-bar="900">15m</button>
         <span class="tf-sep"></span>
         <button class="tf-tool" id="typeBtn" aria-label="Chart type"><i data-lucide="chart-candlestick" class="i"></i></button>
@@ -441,11 +441,16 @@
   }
 
   /* bar size: each button sets how many seconds one candle covers */
+  function selectBar(b) {
+    barSec = Number(b.dataset.bar) || 5;
+    Array.prototype.forEach.call(document.querySelectorAll('.tf button[data-bar]'), function (x) { x.classList.toggle('active', x === b); });
+    chart.setBarSec(barSec);
+    if (feed.sym) loadFeed(feed.sym);
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll('.tf button[data-bar]'), function (b) {
     b.addEventListener('click', function () {
-      barSec = Number(b.dataset.bar) || 5;
-      Array.prototype.forEach.call(document.querySelectorAll('.tf button[data-bar]'), function (x) { x.classList.toggle('active', x === b); });
-      if (feed.sym) loadFeed(feed.sym);
+      selectBar(b);
     });
   });
 
@@ -558,8 +563,7 @@
       if (!params.get('tf')) {
         document.querySelectorAll('.tf button').forEach(function (b) {
           if (b.textContent.trim() === p.defaultDuration) {
-            document.querySelectorAll('.tf button').forEach(function (x) { x.classList.remove('active'); });
-            b.classList.add('active');
+            selectBar(b);
           }
         });
       }
@@ -634,10 +638,7 @@
 
     if (tf) {
       document.querySelectorAll('.tf button').forEach(function (b) {
-        if (b.textContent.trim() === tf) {
-          document.querySelectorAll('.tf button').forEach(function (x) { x.classList.remove('active'); });
-          b.classList.add('active');
-        }
+        if (b.textContent.trim() === tf && b.dataset.bar) selectBar(b);
       });
     }
     if (stake) {
