@@ -41,8 +41,8 @@
       </div>
 
       <div class="tf" role="group" aria-label="Duration">
-        <button>1t</button><button>15s</button><button class="active">1m</button>
-        <button>5m</button><button>15m</button><button>1h</button><button>1d</button>
+        <button data-bar="5" class="active">5s</button><button data-bar="15">15s</button><button data-bar="60">1m</button>
+        <button data-bar="300">5m</button><button data-bar="900">15m</button>
         <span class="tf-sep"></span>
         <button class="tf-tool" id="typeBtn" aria-label="Chart type"><i data-lucide="chart-candlestick" class="i"></i></button>
         <button class="tf-tool" data-modal="indicators" aria-label="Indicators"><i data-lucide="sliders-horizontal" class="i"></i></button>
@@ -381,6 +381,7 @@
      settle on: fifteen minutes of history, then every tick (two a second)
      over a live stream. If the stream cannot be kept open, it asks for the
      latest price every second instead. Offline, the practice chart runs. */
+  var barSec = 5;
   var feed = { sym: null, base: 0, fresh: false, on: false, last: 0, es: null };
   var API = window.OrbisAPI && OrbisAPI.connected ? OrbisAPI : null;
   window.orbisLiveMarket = function () { return feed.fresh; };
@@ -412,12 +413,12 @@
     feed.sym = sym; feed.base = 0; feed.on = false; feed.last = 0;
     setFresh(false);
     if (!API) return;
-    API.get('/prices/history?symbol=' + encodeURIComponent(sym) + '&seconds=' + Math.min(3600, Math.max(900, chart.fitView() * 5 + 60))).then(function (pts) {
+    API.get('/prices/history?symbol=' + encodeURIComponent(sym) + '&seconds=' + Math.min(3600, Math.max(900, chart.fitView() * barSec + 60))).then(function (pts) {
       if (feed.sym !== sym || !pts || pts.length < 2) return;
       feed.base = Number(pts[0][1]);
       feed.on = true;
       feed.last = pts[pts.length - 1][0];
-      chart.live(pts.map(function (x) { return [x[0], Number(x[1])]; }), 5);
+      chart.live(pts.map(function (x) { return [x[0], Number(x[1])]; }), barSec);
       setFresh(true);
       openStream(sym);
     }).catch(function () {});
@@ -438,6 +439,15 @@
       }).catch(function () { setFresh(false); });
     }, 1000);
   }
+
+  /* bar size: each button sets how many seconds one candle covers */
+  Array.prototype.forEach.call(document.querySelectorAll('.tf button[data-bar]'), function (b) {
+    b.addEventListener('click', function () {
+      barSec = Number(b.dataset.bar) || 5;
+      Array.prototype.forEach.call(document.querySelectorAll('.tf button[data-bar]'), function (x) { x.classList.toggle('active', x === b); });
+      if (feed.sym) loadFeed(feed.sym);
+    });
+  });
 
   applyMarket(idx);
 
