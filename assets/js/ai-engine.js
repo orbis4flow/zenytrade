@@ -101,7 +101,7 @@
       var tf = pick(TF[m.cat] || ['5m']);
       /* synthetics are noise with a clock, so they never score high */
       var conf = m.cat === 'synthetics' ? int(52, 62) : Math.round(52 + Math.pow(Math.random(), 1.4) * 36);
-      var stake = conf >= 75 ? pick([1000, 2000]) : conf >= 62 ? 500 : 200;   /* KSh */
+      var stake = conf >= 75 ? pick([1000, 2000]) : conf >= 62 ? 500 : 300;   /* KSh */
       var reasons = (WHY[m.cat] || WHY.forex)[dir].filter(function (t) {
         return !(m.sym === 'BTC/USD' && /bitcoin/.test(t));   /* bitcoin is not weak against itself */
       });

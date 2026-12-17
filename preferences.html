@@ -26,7 +26,7 @@
         <div><b>Default stake</b><span>Pre-filled on the ticket</span></div>
         <div class="input-wrap" style="width:130px">
           <span class="input-prefix input-prefix-ksh">KSh</span>
-          <input class="input" type="number" value="200" min="150" step="50" id="pStake">
+          <input class="input" type="number" value="300" min="300" step="50" id="pStake">
         </div>
       </div>
       <div class="row-line">
@@ -81,7 +81,7 @@
 
   function paint(p) {
     P = p; cache(p);
-    $('pStake').value = Math.round(p.defaultStake);
+    $('pStake').value = Math.max(300, Math.round(p.defaultStake));
     $('pDuration').value = p.defaultDuration;
     document.querySelectorAll('[data-pref]').forEach(function (sw) {
       var on = !!p[{ confirm_trades: 'confirmTrades', settlement_notifications: 'settlementNotifications',
@@ -107,7 +107,12 @@
 
   $('pStake').addEventListener('change', function () {
     var v = Number(this.value);
-    if (v >= 150) save({ default_stake: v });
+    if (v < 300) {
+      this.value = '300';
+      toast('Minimum stake is KSh 300', 'triangle-alert');
+      return;
+    }
+    save({ default_stake: v });
   });
   $('pDuration').addEventListener('change', function () { save({ default_duration: this.value }); });
   document.querySelectorAll('[data-pref]').forEach(function (sw) {
