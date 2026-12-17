@@ -144,6 +144,7 @@
         '<span><b>Deposit bonuses</b><small>Choose the offer that fits your deposit</small></span>' +
       '</div>' +
       '<div class="bonus-card-offers">' +
+        '<div class="bonus-card-offer"><b>50% bonus</b><span>On a KSh 500 deposit</span></div>' +
         '<div class="bonus-card-offer"><b>100% bonus</b><span>On deposits over KSh 1,000</span></div>' +
         '<div class="bonus-card-offer"><b>200% bonus</b><span>On deposits over KSh 2,000</span></div>' +
       '</div>' +

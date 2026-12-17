@@ -2602,6 +2602,7 @@ body{ font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,
 .bonus-card-offer{ padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
 .bonus-card-offer b{ display:block; color:var(--brand); font-size:16px; font-weight:700; }
 .bonus-card-offer span{ display:block; margin-top:3px; color:var(--ink-2); font-size:11px; line-height:1.4; }
+.bonus-card-offer:last-child:nth-child(odd){ grid-column:1 / -1; }
 @media(max-width:380px){ .bonus-card-offers{ grid-template-columns:1fr; } }
 
 /* ------------------------------------------------ ticket, as ZenyTrade's -- */
