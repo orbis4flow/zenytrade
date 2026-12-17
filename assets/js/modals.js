@@ -31,7 +31,7 @@
   /* The withdrawal minimum follows the backend's USD floor, converted to KSh.
      The offline fallback stays at ZenyTrade's KSh 650 minimum. */
   var WITHDRAW_FEE = 130;        /* flat platform fee, charged on top of the amount (KSh) */
-  var MIN_DEPOSIT = 500;
+  var MIN_DEPOSIT = 300;
   var MIN_WITHDRAW = 650;        /* what arrives, before the fee is added */
 
   /* M-Pesa moves shillings, so every M-Pesa amount is shown in KSh too.
@@ -145,7 +145,7 @@
       '</div>' +
       '<div class="bonus-card-offers">' +
         '<div class="bonus-card-offer"><b>100% bonus</b><span>On deposits over KSh 1,000</span></div>' +
-        '<div class="bonus-card-offer"><b>200% bonus</b><span>On deposits over KSh 200</span></div>' +
+        '<div class="bonus-card-offer"><b>200% bonus</b><span>On deposits over KSh 2,000</span></div>' +
       '</div>' +
     '</section>';
   }
@@ -255,7 +255,7 @@
             '<input class="input" id="mAmt" type="number" value="1000" min="' + MIN_DEPOSIT + '" step="any" inputmode="decimal"></div>' +
           '<p class="hint" id="mMin" style="margin-top:6px">Minimum ' + money(MIN_DEPOSIT) + '</p>' +
           '<div class="stake-row">' +
-            [500, 1000, 2500].map(function (v) {
+            [MIN_DEPOSIT, 1000, 2500].map(function (v) {
               return '<button class="chip' + (v === 1000 ? ' active' : '') + '" data-amt="' + v + '">' + v.toLocaleString('en-US') + '</button>';
             }).join('') +
           '</div>' +
