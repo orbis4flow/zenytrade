@@ -85,14 +85,14 @@
               </button>
               <span class="stepper-val">
                 <span class="cur">KSh</span>
-                <input id="stake" type="number" value="300" min="300" step="50" aria-label="Stake">
+                <input id="stake" type="number" value="200" min="200" step="50" aria-label="Stake">
               </span>
               <button type="button" class="step-btn" data-step="1" aria-label="Increase stake">
                 <i data-lucide="plus" class="i-sm"></i>
               </button>
             </div>
             <div class="stake-row">
-              <button class="chip active" data-stake="300">300</button>
+              <button class="chip active" data-stake="200">200</button>
               <button class="chip" data-stake="500">500</button>
               <button class="chip" data-stake="1000">1,000</button>
               <button class="chip" data-stake="2000">2,000</button>
@@ -124,7 +124,7 @@
             <div class="stepper">
               <button type="button" class="step-btn" data-astep="-1" aria-label="Decrease"><i data-lucide="minus" class="i-sm"></i></button>
               <span class="stepper-val"><span class="cur">KSh</span>
-                <input id="aStake" type="number" value="300" min="300" step="50" aria-label="Stake per trade"></span>
+                <input id="aStake" type="number" value="200" min="200" step="50" aria-label="Stake per trade"></span>
               <button type="button" class="step-btn" data-astep="1" aria-label="Increase"><i data-lucide="plus" class="i-sm"></i></button>
             </div>
           </div>
@@ -484,7 +484,7 @@
   /* a visitor has no balance yet: the buttons stay live and lead to sign-up */
   var guest = !!(window.orbisGuest && window.orbisGuest());
 
-  var MIN_STAKE = 300;    /* KSh */
+  var MIN_STAKE = 200;    /* KSh */
 
   function calc() {
     var stake = Number($('#stake').value) || 0;
