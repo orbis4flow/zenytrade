@@ -17,7 +17,7 @@
   function toast(m, i) { if (global.orbisToast) global.orbisToast(m, i); }
 
   /* saved details, would come from the account service */
-  /* the live USDT deposit address, TRON network */
+  /* ZenyTrade's Bybit USDT deposit address, TRON network */
   var USDT_ADDRESS = 'TQj1U9ni82vRkCoEkfxDCzfF9nFuedfGgn';
   var CARD_FEE = 0.015;          /* what the card processor takes */
 
@@ -28,11 +28,11 @@
     usdt:  { label: 'USDT (TRC-20)', masked: 'Your verified TRON wallet', icon: 'bitcoin' }
   };
 
-  /* This site decides its own minimums, in shillings; the backend is shared
-     with other sites and does not enforce one for it. */
+  /* The withdrawal minimum follows the backend's USD floor, converted to KSh.
+     The offline fallback stays at ZenyTrade's KSh 650 minimum. */
   var WITHDRAW_FEE = 130;        /* flat platform fee, charged on top of the amount (KSh) */
   var MIN_DEPOSIT = 500;
-  var MIN_WITHDRAW = 500;        /* what arrives, before the fee is added */
+  var MIN_WITHDRAW = 650;        /* what arrives, before the fee is added */
 
   /* M-Pesa moves shillings, so every M-Pesa amount is shown in KSh too.
      The fallback is indicative; /rates replaces it once the API is set. */
@@ -40,10 +40,10 @@
   if (global.OrbisAPI) {
     global.OrbisAPI.get('/rates').then(function (r) {
       if (!r) return;
-      /* the rate and the withdrawal fee come from the backend (the fee is
-         charged in dollars there); the minimums are this site's own */
+      /* the rate, withdrawal fee, and enforced minimum come from the backend */
       if (r.USD_KES) USD_KES = Number(r.USD_KES);
       if (r.withdrawFeeUsd != null) WITHDRAW_FEE = Math.round(Number(r.withdrawFeeUsd) * USD_KES * 100) / 100;
+      if (r.minWithdrawUsd > 0) MIN_WITHDRAW = Math.max(650, Math.floor(Number(r.minWithdrawUsd) * USD_KES));
       if (r.cardFeePct != null) CARD_FEE = Number(r.cardFeePct) / 100;
     })
       .catch(function () {});
@@ -351,7 +351,7 @@
             '<input class="input" id="mAmt" type="number" value="' + start + '" min="' + MIN_WITHDRAW + '" step="any" inputmode="decimal"></div>' +
           '<p class="hint" id="mMin" style="margin-top:6px">Minimum ' + money(MIN_WITHDRAW) + ', plus the ' + money(WITHDRAW_FEE) + ' fee</p>' +
           '<div class="stake-row">' +
-            [500, 1000, 2500].map(function (v) {
+            [MIN_WITHDRAW, 1000, 2500].map(function (v) {
               return '<button class="chip" data-amt="' + v + '">' + v.toLocaleString('en-US') + '</button>';
             }).join('') +
             '<button class="chip" data-amt="' + MAX + '">All</button>' +
