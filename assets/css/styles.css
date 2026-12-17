@@ -2590,13 +2590,19 @@ body{ font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,
 .input-prefix-ksh ~ .input{ padding-left:50px; }
 .stepper-val .cur{ font-size:11px; font-weight:600; letter-spacing:.04em; }
 
-/* a small teaser in the deposit window: the bonus is not built yet */
-.bonus-note{
-  display:flex; align-items:flex-start; gap:10px; margin-top:14px; padding:10px 12px;
-  background:var(--brand-tint); border:1px solid var(--line); color:var(--ink-2); font-size:12.5px; line-height:1.45;
+.bonus-card{
+  margin-top:14px; padding:14px; border:1px solid var(--line); border-radius:14px;
+  background:linear-gradient(145deg,var(--brand-tint),var(--panel));
 }
-.bonus-note .i-sm{ color:var(--brand); margin-top:1px; }
-.bonus-note b{ display:block; color:var(--ink); font-size:13px; font-weight:600; margin-bottom:1px; }
+.bonus-card-head{ display:flex; align-items:flex-start; gap:9px; color:var(--brand); }
+.bonus-card-head .i-sm{ margin-top:2px; flex:none; }
+.bonus-card-head b{ display:block; color:var(--ink); font-size:13px; font-weight:700; }
+.bonus-card-head small{ display:block; margin-top:2px; color:var(--ink-2); font-size:11.5px; line-height:1.4; }
+.bonus-card-offers{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.bonus-card-offer{ padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+.bonus-card-offer b{ display:block; color:var(--brand); font-size:16px; font-weight:700; }
+.bonus-card-offer span{ display:block; margin-top:3px; color:var(--ink-2); font-size:11px; line-height:1.4; }
+@media(max-width:380px){ .bonus-card-offers{ grid-template-columns:1fr; } }
 
 /* ------------------------------------------------ ticket, as ZenyTrade's -- */
 /* one plain ticket: no Manual / Auto switch (auto trading is off on this

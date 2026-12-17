@@ -135,8 +135,20 @@
   var DEPOSIT_METHODS = [
     { k: 'mpesa', name: 'M-Pesa',        note: 'Instant · no fee',           tag: 'Instant' },
     { k: 'bank',  name: 'Bank transfer', note: '1-2 business days',        tag: '1-2 days' },
-    { k: 'usdt',  name: 'USDT (TRC-20)', note: 'TRON network',               tag: '~10 min' }
+    { k: 'usdt',  name: 'Bybit USDT',     note: 'TRON (TRC-20)',               tag: '~10 min' }
   ];
+
+  function bonusCard() {
+    return '<section class="bonus-card" aria-label="Deposit bonus offers">' +
+      '<div class="bonus-card-head">' + ic('gift', 'i-sm') +
+        '<span><b>Deposit bonuses</b><small>Choose the offer that fits your deposit</small></span>' +
+      '</div>' +
+      '<div class="bonus-card-offers">' +
+        '<div class="bonus-card-offer"><b>100% bonus</b><span>On deposits over KSh 1,000</span></div>' +
+        '<div class="bonus-card-offer"><b>200% bonus</b><span>On deposits over KSh 200</span></div>' +
+      '</div>' +
+    '</section>';
+  }
 
   function depositStep1() {
     if (vip()) return vipNote('Deposit', 'take deposits');
@@ -164,11 +176,11 @@
       '<div class="modal-bd">' +
         '<div class="saved">' +
           '<span class="method-ic">' + ic('bitcoin') + '</span>' +
-          '<span class="saved-tx"><b>USDT</b><span>TRON network, TRC-20</span></span>' +
+          '<span class="saved-tx"><b>Bybit USDT</b><span>TRON network, TRC-20</span></span>' +
           '<span class="tag">~10 min</span>' +
         '</div>' +
 
-        '<p class="hint" style="margin:13px 0 6px">Send to this address</p>' +
+        '<p class="hint" style="margin:13px 0 6px">Send to this Bybit address</p>' +
         /* an address has to be readable whole, so it wraps rather than scrolls
            out of a one-line input */
         '<div class="addr">' +
@@ -184,6 +196,8 @@
         '<div class="note-warn">' + ic('triangle-alert', 'i-sm') +
           '<span>USDT on TRON (TRC-20) only. Another network or another coin ' +
           'cannot be recovered.</span></div>' +
+
+        bonusCard() +
 
         '<p class="hint center" style="margin-top:12px">' +
           'Minimum ' + money(MIN_DEPOSIT) + ' · credited after 1 network confirmation</p>' +
@@ -247,8 +261,7 @@
           '</div>' +
         '</div>' +
 
-        '<div class="bonus-note">' + ic('gift', 'i-sm') +
-            '<span><b>Deposit bonus · coming soon</b>Extra credit on your deposits. We will announce it here.</span></div>' +
+        bonusCard() +
       '</div>' +
       '<div class="modal-ft">' +
         '<button class="btn btn-primary btn-block btn-lg" id="mGo">' + cta(1000) + '</button>' +
@@ -1085,7 +1098,7 @@
       '<div class="modal-bd">' +
         '<div class="enrol-sum"><b>Send ' + money(c.price) + ' in USDT</b>' +
           '<span class="tag">TRC-20</span></div>' +
-        '<p class="hint" style="margin:13px 0 6px">To this address</p>' +
+        '<p class="hint" style="margin:13px 0 6px">To this Bybit address</p>' +
         '<div class="addr">' +
           '<code id="mAddr">' + USDT_ADDRESS + '</code>' +
           '<button data-copy="#mAddr">' + ic('copy', 'i-sm') + 'Copy address</button>' +
@@ -1262,8 +1275,7 @@
           '</div>' +
           '<input class="input" id="mPhone" type="tel" inputmode="tel" placeholder="0712 345 678" style="margin-top:8px" value="' +
             esc(pre.phone || prof.phone || '') + '"' + (chosen ? ' hidden' : '') + '>' +
-          '<div class="bonus-note">' + ic('gift', 'i-sm') +
-            '<span><b>Deposit bonus · coming soon</b>Extra credit on your deposits. We will announce it here.</span></div>' +
+          bonusCard() +
         '</div>' +
         '<div class="modal-ft"><button class="btn btn-primary btn-block btn-lg" id="mGo"></button>' +
           '<p class="hint center" style="margin-top:10px">A prompt appears on the phone. Enter your M-Pesa PIN to approve it.</p></div>';
@@ -1477,6 +1489,7 @@
         amountField(1000, MIN_DEPOSIT) +
         '<p class="hint" style="margin-top:4px">You get an exact amount to send, to the cent. ' +
           'Sending exactly that is how your deposit is recognised and credited automatically.</p>' +
+        bonusCard() +
       '</div>' +
       '<div class="modal-ft"><button class="btn btn-primary btn-block btn-lg" id="mGo"></button></div>';
     open('Deposit USDT', html, function (root) {
@@ -1495,7 +1508,14 @@
       go.addEventListener('click', function () {
         var done = busy(go, 'Preparing your deposit');
         API.post('/payments/deposit/usdt', { amount_usd: Number(amt.value) })
-          .then(function (req) { done(); usdtSendScreen(req); })
+          .then(function (req) {
+            done();
+            if (req.address !== USDT_ADDRESS) {
+              toast('The backend address does not match the Bybit address. Do not send USDT; contact support.', 'triangle-alert');
+              return;
+            }
+            usdtSendScreen(req);
+          })
           .catch(function (err) { done(); sync(); toast(err.message, 'triangle-alert'); });
       });
       sync();
@@ -1510,7 +1530,7 @@
           '<b class="mono" id="uAmt">' + esc(req.amountUsdt) + '</b><span>USDT</span>' +
           '<button data-copy="#uAmt" aria-label="Copy amount">' + ic('copy', 'i-sm') + 'Copy</button>' +
         '</div>' +
-        '<p class="hint" style="margin:14px 0 6px">To this address, on TRON (TRC-20)</p>' +
+        '<p class="hint" style="margin:14px 0 6px">To this Bybit address, on TRON (TRC-20)</p>' +
         '<div class="addr"><code id="mAddr">' + esc(req.address) + '</code>' +
           '<button data-copy="#mAddr">' + ic('copy', 'i-sm') + 'Copy address</button></div>' +
         '<div class="qr-wrap"><canvas id="mQr" aria-label="QR code of the USDT deposit address" role="img"></canvas></div>' +
