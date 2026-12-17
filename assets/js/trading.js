@@ -96,8 +96,8 @@
     if (live()) {
       return API.post('/accounts/demo/reset').then(function (r) { setBalance('demo', r.balance); return r; });
     }
-    setBalance('demo', 1300000);
-    return Promise.resolve({ kind: 'demo', balance: 1300000 });
+    setBalance('demo', 10000);
+    return Promise.resolve({ kind: 'demo', balance: 10000 });
   }
 
   /* real money is only staked at a price the server's feed holds right now;
