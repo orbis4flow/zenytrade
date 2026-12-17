@@ -3,7 +3,7 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "installCommand": "echo skip",
+  "installCommand": "if [ ! -f admin-src/package-lock.json ]; then npm ci; fi",
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
