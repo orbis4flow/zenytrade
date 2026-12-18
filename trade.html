@@ -380,11 +380,23 @@
   /* The chart draws ZenyTrade's generated prices, the same ones contracts
      settle on: fifteen minutes of history, then every tick (two a second)
      over a live stream. If the stream cannot be kept open, it asks for the
-     latest price every second instead. Offline, the practice chart runs. */
+     latest price every two seconds instead. Offline, the practice chart runs. */
   var barSec = 5;
-  var feed = { sym: null, base: 0, fresh: false, on: false, last: 0, es: null };
+  var feed = { sym: null, base: 0, fresh: false, on: false, last: 0, es: null,
+    retryAt: 0, retryDelay: 2000, loading: false, generation: 0,
+    pollAt: 0, pollDelay: 1000, polling: false };
   var API = window.OrbisAPI && OrbisAPI.connected ? OrbisAPI : null;
   window.orbisLiveMarket = function () { return feed.fresh; };
+
+  function retryFeed() {
+    feed.retryAt = Date.now() + feed.retryDelay;
+    feed.retryDelay = Math.min(feed.retryDelay * 2, 30000);
+  }
+
+  function retryPoll() {
+    feed.pollAt = Date.now() + feed.pollDelay;
+    feed.pollDelay = Math.min(feed.pollDelay * 2, 30000);
+  }
 
   function setFresh(on) {
     if (feed.fresh === on) return;
@@ -409,19 +421,31 @@
     feed.es = es;
   }
 
-  function loadFeed(sym) {
-    feed.sym = sym; feed.base = 0; feed.on = false; feed.last = 0;
-    setFresh(false);
+  function loadFeed(sym, force) {
     if (!API) return;
+    if (feed.sym !== sym || force) {
+      feed.sym = sym; feed.base = 0; feed.on = false; feed.last = 0;
+      feed.generation++;
+      feed.retryAt = 0; feed.retryDelay = 2000; feed.pollAt = 0; feed.pollDelay = 1000;
+      if (feed.es) { feed.es.close(); feed.es = null; }
+      setFresh(false);
+    }
+    if (feed.loading || Date.now() < feed.retryAt) return;
+    var generation = feed.generation;
+    feed.loading = true;
     API.get('/prices/history?symbol=' + encodeURIComponent(sym) + '&seconds=' + Math.min(3600, Math.max(900, chart.fitView() * barSec + 60))).then(function (pts) {
-      if (feed.sym !== sym || !pts || pts.length < 2) return;
+      if (feed.sym !== sym || feed.generation !== generation) return;
+      if (!pts || pts.length < 2) { retryFeed(); return; }
+      feed.retryAt = 0; feed.retryDelay = 2000;
       feed.base = Number(pts[0][1]);
       feed.on = true;
       feed.last = pts[pts.length - 1][0];
       chart.live(pts.map(function (x) { return [x[0], Number(x[1])]; }), barSec);
       setFresh(true);
       openStream(sym);
-    }).catch(function () {});
+    }).catch(function () {
+      if (feed.sym === sym && feed.generation === generation) retryFeed();
+    }).then(function () { feed.loading = false; });
   }
 
   if (API) {
@@ -432,12 +456,21 @@
       var sym = feed.sym;
       if (!feed.on) return loadFeed(sym);
       if (feed.es && feed.es.readyState === 1 && Date.now() / 1000 - feed.last < 3) return;
+      if (feed.polling || Date.now() < feed.pollAt) return;
+      feed.polling = true;
       API.get('/prices').then(function (all) {
+        if (feed.sym !== sym) return;
+        feed.pollAt = 0; feed.pollDelay = 1000;
         var q = all && all[sym];
         if (!q || !q.live) return setFresh(false);
         tick(sym, q.t, Number(q.p));
-      }).catch(function () { setFresh(false); });
-    }, 1000);
+      }).catch(function () {
+        if (feed.sym === sym) {
+          retryPoll();
+          setFresh(false);
+        }
+      }).then(function () { feed.polling = false; });
+    }, 2000);
   }
 
   /* bar size: each button sets how many seconds one candle covers */
@@ -445,7 +478,7 @@
     barSec = Number(b.dataset.bar) || 5;
     Array.prototype.forEach.call(document.querySelectorAll('.tf button[data-bar]'), function (x) { x.classList.toggle('active', x === b); });
     chart.setBarSec(barSec);
-    if (feed.sym) loadFeed(feed.sym);
+    if (feed.sym) loadFeed(feed.sym, true);
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('.tf button[data-bar]'), function (b) {
