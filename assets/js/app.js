@@ -109,10 +109,14 @@
     { id: 'demo', label: 'Demo account', short: 'Demo', amount: 'KSh 10,000', num: 10000, icon: 'flask-conical' },
     { id: 'real', label: 'Real account', short: 'Real', amount: 'KSh 0.00',      num: 0,       icon: 'wallet' }
   ];
+  /* Set to true to offer the demo account again. While false, only the
+     real account is listed and a saved "demo" choice is ignored. */
+  var DEMO_ENABLED = false;
+  if (!DEMO_ENABLED) ACCOUNTS = ACCOUNTS.filter(function (x) { return x.id !== 'demo'; });
   /* Real is where everyone starts; switching to Demo is remembered */
   var ACCOUNT_KEY = 'zenytrade-account';
   var activeAccount = 'real';
-  try { if (localStorage.getItem(ACCOUNT_KEY) === 'demo') activeAccount = 'demo'; } catch (e) {}
+  try { if (DEMO_ENABLED && localStorage.getItem(ACCOUNT_KEY) === 'demo') activeAccount = 'demo'; } catch (e) {}
   /* the account card belongs where money is at stake */
   var ACCOUNT_PAGES = ['trade', 'markets', 'positions'];
 
@@ -125,6 +129,7 @@
   }
 
   function setAccount(id) {
+    if (id === 'demo' && !DEMO_ENABLED) id = 'real';
     activeAccount = id;
     try { localStorage.setItem(ACCOUNT_KEY, id); } catch (e) {}
     var host = document.querySelector('.hdr-right');
