@@ -111,7 +111,7 @@
   ];
   /* Set to true to offer the demo account again. While false, only the
      real account is listed and a saved "demo" choice is ignored. */
-  var DEMO_ENABLED = false;
+  var DEMO_ENABLED = true;
   if (!DEMO_ENABLED) ACCOUNTS = ACCOUNTS.filter(function (x) { return x.id !== 'demo'; });
   /* Real is where everyone starts; switching to Demo is remembered */
   var ACCOUNT_KEY = 'zenytrade-account';
