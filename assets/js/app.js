@@ -106,15 +106,16 @@
   /* the active account sits in a card in the top bar; the chevron opens a
      centred modal to switch between them */
   var ACCOUNTS = [
-    { id: 'demo', label: 'Demo account', short: 'Demo', amount: 'KSh 10,000', num: 10000, icon: 'flask-conical' },
+    { id: 'demo', label: 'Demo account', short: 'Demo', amount: 'KSh 100,000', num: 100000, icon: 'flask-conical' },
     { id: 'real', label: 'Real account', short: 'Real', amount: 'KSh 0.00',      num: 0,       icon: 'wallet' }
   ];
   /* Set to true to offer the demo account again. While false, only the
      real account is listed and a saved "demo" choice is ignored. */
-  var DEMO_ENABLED = false;
+  var DEMO_ENABLED = true;
   if (!DEMO_ENABLED) ACCOUNTS = ACCOUNTS.filter(function (x) { return x.id !== 'demo'; });
   /* Real is where everyone starts; switching to Demo is remembered */
   var ACCOUNT_KEY = 'zenytrade-account';
+  var DEMO_BAL_KEY = 'zenytrade-demo-balance';
   var activeAccount = 'real';
   try { if (DEMO_ENABLED && localStorage.getItem(ACCOUNT_KEY) === 'demo') activeAccount = 'demo'; } catch (e) {}
   /* the account card belongs where money is at stake */
@@ -161,6 +162,7 @@
   }
   function applyAccounts(list) {
     (list || []).forEach(function (a) {
+      if (a.kind === 'demo') return; /* the demo balance lives in this browser, never on the server */
       var mine = ACCOUNTS.filter(function (x) { return x.id === a.kind; })[0];
       if (mine) { mine.amount = money(a.balance); mine.num = Number(a.balance) || 0; }
     });
@@ -208,8 +210,17 @@
     if (!a || amount == null || isNaN(amount)) return;
     a.amount = money(amount);
     a.num = Number(amount);
+    if (kind === 'demo') { try { localStorage.setItem(DEMO_BAL_KEY, String(a.num)); } catch (e) {} }
     setAccount(activeAccount);
   };
+  /* the demo balance picks up where it was left */
+  (function () {
+    try {
+      var v = Number(localStorage.getItem(DEMO_BAL_KEY));
+      var d = ACCOUNTS.filter(function (x) { return x.id === 'demo'; })[0];
+      if (d && isFinite(v) && localStorage.getItem(DEMO_BAL_KEY) !== null) { d.num = v; d.amount = money(v); }
+    } catch (e) {}
+  })();
 
   /* ============================================================== nav ==== */
   /* these six are the bottom tab bar and the desktop rail, and so are

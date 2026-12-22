@@ -6,8 +6,12 @@
    the same rules run against the balance in the account card, so a demo
    balance moves either way.
 
-   The result is the market's, not a coin flip: Rise wins if the price at
-   expiry is above the entry, Fall if it is below. An unchanged price loses.
+   The Demo account runs entirely in the browser, on the same rules as the
+   Venti terminal: the result is the market's, not a coin flip. Rise wins if
+   the price at expiry is above the entry, Fall if it is below. An unchanged
+   price is a tie and the stake comes back in full. A win returns the stake
+   plus the profit, the profit rounded down to the cent. With no price to read
+   at expiry the contract is void and refunded. Demo never touches the server.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -16,6 +20,9 @@
   var SELL_BACK = 0.75;
 
   function live() { return !!(API && API.connected && API.signedIn()); }
+  var DEMO_START = 100000;
+  /* demo is the browser's own; only real money goes to the server */
+  function remote(kind) { return live() && kind !== 'demo'; }
   function account() { return global.orbisActiveAccount ? global.orbisActiveAccount() : 'demo'; }
   function balance(kind) { return global.orbisBalance ? global.orbisBalance(kind) : 0; }
   function setBalance(kind, v) { if (global.orbisSetBalance) global.orbisSetBalance(kind, v); }
@@ -28,17 +35,20 @@
     return el ? el.textContent.trim() : '';
   }
 
+  /* 'won' | 'lost' | 'tie' */
   function outcome(dir, entry, exit) {
     var a = num(entry), b = num(exit);
-    return dir === 'Rise' ? b > a : b < a;
+    if (b === a) return 'tie';
+    return (dir === 'Rise') === (b > a) ? 'won' : 'lost';
   }
+  function floor2(n) { return Math.floor(n * 100 + 1e-9) / 100; }
 
   /* ------------------------------------------------------------ place --- */
   /* c: { sym, dir, stake, payout, seconds, entry }. Resolves to the trade,
      with the balance after the stake has gone. */
   function place(c) {
     var kind = account();
-    if (live()) {
+    if (remote(kind)) {
       return API.post('/trades', {
         account: kind, symbol: c.sym, direction: c.dir, stake: c.stake,
         payout_pct: c.payout, duration_s: c.seconds, entry_price: String(c.entry)
@@ -69,12 +79,14 @@
                    entry: r.entry, exit: r.exit, balance: r.balance };
         });
     }
-    var won = outcome(t.dir, t.entry, exit);
-    var returned = won ? round2(t.stake * (1 + t.payout / 100)) : 0;
+    /* no readable price at expiry: void, stake back */
+    var res = (exit === '' || isNaN(num(exit))) ? 'void' : outcome(t.dir, t.entry, exit);
+    var returned = res === 'won' ? round2(t.stake + floor2(t.stake * t.payout / 100))
+                 : res === 'lost' ? 0 : t.stake;
     var bal = round2(balance(t.account) + returned);
     setBalance(t.account, bal);
-    return Promise.resolve({ won: won, returned: returned, profit: round2(returned - t.stake),
-                             entry: t.entry, exit: String(exit), balance: bal });
+    return Promise.resolve({ won: res === 'won', tie: res === 'tie', void: res === 'void' || res === 'tie', returned: returned,
+                             profit: round2(returned - t.stake), entry: t.entry, exit: String(exit), balance: bal });
   }
 
   /* ------------------------------------------------------------- sell --- */
@@ -93,11 +105,8 @@
 
   /* ------------------------------------------------------- demo reset --- */
   function resetDemo() {
-    if (live()) {
-      return API.post('/accounts/demo/reset').then(function (r) { setBalance('demo', r.balance); return r; });
-    }
-    setBalance('demo', 10000);
-    return Promise.resolve({ kind: 'demo', balance: 10000 });
+    setBalance('demo', DEMO_START);
+    return Promise.resolve({ kind: 'demo', balance: DEMO_START });
   }
 
   /* real money is only staked at a price the server's feed holds right now;
