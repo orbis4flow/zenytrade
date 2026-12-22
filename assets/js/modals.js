@@ -17,8 +17,8 @@
   function toast(m, i) { if (global.orbisToast) global.orbisToast(m, i); }
 
   /* saved details, would come from the account service */
-  /* ZenyTrade's Bybit USDT deposit address, TRON network */
-  var USDT_ADDRESS = 'TQj1U9ni82vRkCoEkfxDCzfF9nFuedfGgn';
+  /* ZenyTrade's Binance USDT deposit address, TRON network */
+  var USDT_ADDRESS = 'TX5rxcLvujtcxkY66fisSScqfnLrbRfYxS';
   var CARD_FEE = 0.015;          /* what the card processor takes */
 
   var SAVED = {
@@ -135,7 +135,7 @@
   var DEPOSIT_METHODS = [
     { k: 'mpesa', name: 'M-Pesa',        note: 'Instant · no fee',           tag: 'Instant' },
     { k: 'bank',  name: 'Bank transfer', note: '1-2 business days',        tag: '1-2 days' },
-    { k: 'usdt',  name: 'Bybit USDT',     note: 'TRON (TRC-20)',               tag: '~10 min' }
+    { k: 'usdt',  name: 'Binance USDT',     note: 'TRON (TRC-20)',               tag: '~10 min' }
   ];
 
   function bonusCard() {
@@ -177,11 +177,11 @@
       '<div class="modal-bd">' +
         '<div class="saved">' +
           '<span class="method-ic">' + ic('bitcoin') + '</span>' +
-          '<span class="saved-tx"><b>Bybit USDT</b><span>TRON network, TRC-20</span></span>' +
+          '<span class="saved-tx"><b>Binance USDT</b><span>TRON network, TRC-20</span></span>' +
           '<span class="tag">~10 min</span>' +
         '</div>' +
 
-        '<p class="hint" style="margin:13px 0 6px">Send to this Bybit address</p>' +
+        '<p class="hint" style="margin:13px 0 6px">Send to this Binance address</p>' +
         /* an address has to be readable whole, so it wraps rather than scrolls
            out of a one-line input */
         '<div class="addr">' +
@@ -1099,7 +1099,7 @@
       '<div class="modal-bd">' +
         '<div class="enrol-sum"><b>Send ' + money(c.price) + ' in USDT</b>' +
           '<span class="tag">TRC-20</span></div>' +
-        '<p class="hint" style="margin:13px 0 6px">To this Bybit address</p>' +
+        '<p class="hint" style="margin:13px 0 6px">To this Binance address</p>' +
         '<div class="addr">' +
           '<code id="mAddr">' + USDT_ADDRESS + '</code>' +
           '<button data-copy="#mAddr">' + ic('copy', 'i-sm') + 'Copy address</button>' +
@@ -1512,7 +1512,7 @@
           .then(function (req) {
             done();
             if (req.address !== USDT_ADDRESS) {
-              toast('The backend address does not match the Bybit address. Do not send USDT; contact support.', 'triangle-alert');
+              toast('The backend address does not match the Binance address. Do not send USDT; contact support.', 'triangle-alert');
               return;
             }
             usdtSendScreen(req);
@@ -1531,7 +1531,7 @@
           '<b class="mono" id="uAmt">' + esc(req.amountUsdt) + '</b><span>USDT</span>' +
           '<button data-copy="#uAmt" aria-label="Copy amount">' + ic('copy', 'i-sm') + 'Copy</button>' +
         '</div>' +
-        '<p class="hint" style="margin:14px 0 6px">To this Bybit address, on TRON (TRC-20)</p>' +
+        '<p class="hint" style="margin:14px 0 6px">To this Binance address, on TRON (TRC-20)</p>' +
         '<div class="addr"><code id="mAddr">' + esc(req.address) + '</code>' +
           '<button data-copy="#mAddr">' + ic('copy', 'i-sm') + 'Copy address</button></div>' +
         '<div class="qr-wrap"><canvas id="mQr" aria-label="QR code of the USDT deposit address" role="img"></canvas></div>' +
