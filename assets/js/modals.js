@@ -19,13 +19,16 @@
   /* saved details, would come from the account service */
   /* ZenyTrade's Binance USDT deposit address, TRON network */
   var USDT_ADDRESS = 'TX5rxcLvujtcxkY66fisSScqfnLrbRfYxS';
+  /* ZenyTrade's Binance ID, for Binance Pay / internal transfers (credited by hand) */
+  var BINANCE_ID = '769081772';
   var CARD_FEE = 0.015;          /* what the card processor takes */
 
   var SAVED = {
     mpesa: { label: 'M-Pesa', masked: 'Your verified M-Pesa number', icon: 'smartphone' },
     card:  { label: 'Paystack', masked: 'Visa, Mastercard, Verve', icon: 'credit-card' },
     bank:  { label: 'Bank transfer', masked: 'Your verified bank account', icon: 'building-2' },
-    usdt:  { label: 'USDT (TRC-20)', masked: 'Your verified TRON wallet', icon: 'bitcoin' }
+    usdt:  { label: 'USDT (TRC-20)', masked: 'Your verified TRON wallet', icon: 'bitcoin' },
+    binanceid: { label: 'Binance ID', masked: BINANCE_ID, icon: 'bitcoin' }
   };
 
   /* The withdrawal minimum follows the backend's USD floor, converted to KSh.
@@ -135,7 +138,8 @@
   var DEPOSIT_METHODS = [
     { k: 'mpesa', name: 'M-Pesa',        note: 'Instant · no fee',           tag: 'Instant' },
     { k: 'bank',  name: 'Bank transfer', note: '1-2 business days',        tag: '1-2 days' },
-    { k: 'usdt',  name: 'Binance USDT',     note: 'TRON (TRC-20)',               tag: '~10 min' }
+    { k: 'usdt',  name: 'Binance USDT',     note: 'TRON (TRC-20)',               tag: '~10 min' },
+    { k: 'binanceid', name: 'Binance ID',    note: 'Binance Pay, ID ' + BINANCE_ID, tag: 'Manual' }
   ];
 
   function bonusCard() {
@@ -222,8 +226,31 @@
     }, depositStep1);
   }
 
+  /* Binance Pay to our Binance ID: it is off-chain, so it is credited by hand */
+  function depositBinanceId() {
+    var html =
+      '<div class="modal-bd">' +
+        '<div class="saved">' +
+          '<span class="method-ic">' + ic('bitcoin') + '</span>' +
+          '<span class="saved-tx"><b>Binance ID</b><span>Binance Pay, USDT</span></span>' +
+          '<span class="tag">Manual</span>' +
+        '</div>' +
+        '<p class="hint" style="margin:13px 0 6px">Send USDT to this Binance ID</p>' +
+        '<div class="addr"><code id="mAddr">' + BINANCE_ID + '</code>' +
+          '<button data-copy="#mAddr">' + ic('copy', 'i-sm') + 'Copy ID</button></div>' +
+        '<div class="note-warn">' + ic('triangle-alert', 'i-sm') +
+          '<span>In Binance, open Pay, then Send, and enter this ID. After sending, contact live chat with ' +
+          'your Binance order ID and your account email. Your deposit is credited once it is confirmed by hand.</span></div>' +
+        bonusCard() +
+        '<p class="hint center" style="margin-top:12px">Minimum ' + money(MIN_DEPOSIT) + '</p>' +
+      '</div>' +
+      '<div class="modal-ft"><a class="btn btn-primary btn-block btn-lg" href="/live-chat">I have sent it, open live chat</a></div>';
+    open('Deposit USDT', html, null, depositStep1);
+  }
+
   function depositStep2(key) {
     if (key === 'usdt') return depositCrypto();
+    if (key === 'binanceid') return depositBinanceId();
     if (live() && key === 'mpesa') return liveMpesaDeposit();
     if (live() && key === 'card') return liveCardDeposit();
 
